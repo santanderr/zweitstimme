@@ -1,0 +1,138 @@
+"use client";
+
+import { useMemo } from "react";
+import { geoMercator, geoPath } from "d3-geo";
+import type { Topology } from "topojson-specification";
+import type { ElectionResults, MapMetric, Party, RegionId } from "../election-map/types";
+import { regionFeatures } from "../election-map/lib/geo";
+import { regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
+
+const WIDTH = 512;
+const HEIGHT = 600;
+
+interface Props {
+  /** germany-1990: defines the framing and is drawn hatched as the "no data" background */
+  background: Topology;
+  /** boundary set of the current election */
+  boundaries: Topology;
+  results: ElectionResults | null;
+  parties: Party[];
+  metric: MapMetric;
+  selectedRegionId: RegionId | null;
+  onSelect: (id: RegionId | null) => void;
+}
+
+export default function ElectionMap({
+  background,
+  boundaries,
+  results,
+  parties,
+  metric,
+  selectedRegionId,
+  onSelect,
+}: Props) {
+  // Fit the projection to the background only, so the map does not jump between elections.
+  const { path, backgroundFeatures } = useMemo(() => {
+    const bg = regionFeatures(background);
+    const projection = geoMercator().fitExtent(
+      [
+        [8, 8],
+        [WIDTH - 8, HEIGHT - 8],
+      ],
+      bg,
+    );
+    return { path: geoPath(projection), backgroundFeatures: bg.features };
+  }, [background]);
+
+  const regions = useMemo(() => regionFeatures(boundaries).features, [boundaries]);
+  const partiesById = useMemo(() => new Map(parties.map((p) => [p.id, p])), [parties]);
+  const byRegion = useMemo(
+    () => new Map((results?.results ?? []).map((r) => [r.regionId, r])),
+    [results],
+  );
+
+  function describe(regionId: RegionId, name: string): string {
+    const r = byRegion.get(regionId);
+    if (!r) return `${name}: no data`;
+    if (metric.kind === "winner") {
+      const w = winnerId(r, partiesById);
+      return `${name}: ${w ? (partiesById.get(w)?.abbreviation ?? w) : "no winner"}`;
+    }
+    const share = sharesOf(r)[metric.partyId] ?? 0;
+    return `${name}: ${(share * 100).toFixed(1)}%`;
+  }
+
+  return (
+    <svg
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      width="100%"
+      style={{ display: "block", maxHeight: "80vh" }}
+      role="group"
+      aria-label="Map of German states"
+    >
+      <defs>
+        <pattern
+          id="no-data-hatch"
+          width="6"
+          height="6"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <rect width="6" height="6" style={{ fill: "var(--hatch-bg)" }} />
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="6"
+            style={{ stroke: "var(--hatch-line)", strokeWidth: 1.5 }}
+          />
+        </pattern>
+      </defs>
+
+      {/* background: today's Germany, hatched = "no data" */}
+      <g aria-hidden="true">
+        {backgroundFeatures.map((f) => (
+          <path
+            key={f.properties.regionId}
+            d={path(f) ?? undefined}
+            style={{ fill: "url(#no-data-hatch)", stroke: "var(--line)", strokeWidth: 0.5 }}
+          />
+        ))}
+      </g>
+
+      {/* regions that exist in this election's boundary set */}
+      <g>
+        {regions.map((f) => {
+          const { regionId, name } = f.properties;
+          const selected = regionId === selectedRegionId;
+          const label = describe(regionId, name);
+          return (
+            <path
+              key={regionId}
+              d={path(f) ?? undefined}
+              role="button"
+              tabIndex={0}
+              aria-label={label}
+              aria-pressed={selected}
+              onClick={() => onSelect(selected ? null : regionId)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(selected ? null : regionId);
+                }
+              }}
+              style={{
+                fill: regionFill(byRegion.get(regionId), metric, partiesById),
+                stroke: selected ? "var(--focus-ring)" : "var(--map-stroke)",
+                strokeWidth: selected ? 2.5 : 1,
+                cursor: "pointer",
+              }}
+            >
+              <title>{label}</title>
+            </path>
+          );
+        })}
+      </g>
+    </svg>
+  );
+}

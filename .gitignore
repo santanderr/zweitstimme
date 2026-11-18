@@ -1,0 +1,11 @@
+.idea/
+.agents/
+app/node_modules/
+.next/
+
+# OS
+.DS_Store
+Thumbs.db
+
+
+docs/

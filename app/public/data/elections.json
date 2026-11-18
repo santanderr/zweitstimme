@@ -1,0 +1,275 @@
+[
+  {
+    "id": "bundestag-1949",
+    "type": "bundestag",
+    "year": 1949,
+    "date": "1949-08-14",
+    "boundarySetId": "west-1949",
+    "singleVote": true,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1953",
+    "type": "bundestag",
+    "year": 1953,
+    "date": "1953-09-06",
+    "boundarySetId": "west-1949",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1957",
+    "type": "bundestag",
+    "year": 1957,
+    "date": "1957-09-15",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1961",
+    "type": "bundestag",
+    "year": 1961,
+    "date": "1961-09-17",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1965",
+    "type": "bundestag",
+    "year": 1965,
+    "date": "1965-09-19",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1969",
+    "type": "bundestag",
+    "year": 1969,
+    "date": "1969-09-28",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1972",
+    "type": "bundestag",
+    "year": 1972,
+    "date": "1972-11-19",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1976",
+    "type": "bundestag",
+    "year": 1976,
+    "date": "1976-10-03",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1980",
+    "type": "bundestag",
+    "year": 1980,
+    "date": "1980-10-05",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1983",
+    "type": "bundestag",
+    "year": 1983,
+    "date": "1983-03-06",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1987",
+    "type": "bundestag",
+    "year": 1987,
+    "date": "1987-01-25",
+    "boundarySetId": "west-1957",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1990",
+    "type": "bundestag",
+    "year": 1990,
+    "date": "1990-12-02",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1994",
+    "type": "bundestag",
+    "year": 1994,
+    "date": "1994-10-16",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-1998",
+    "type": "bundestag",
+    "year": 1998,
+    "date": "1998-09-27",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2002",
+    "type": "bundestag",
+    "year": 2002,
+    "date": "2002-09-22",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2005",
+    "type": "bundestag",
+    "year": 2005,
+    "date": "2005-09-18",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2009",
+    "type": "bundestag",
+    "year": 2009,
+    "date": "2009-09-27",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2013",
+    "type": "bundestag",
+    "year": 2013,
+    "date": "2013-09-22",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2017",
+    "type": "bundestag",
+    "year": 2017,
+    "date": "2017-09-24",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2021",
+    "type": "bundestag",
+    "year": 2021,
+    "date": "2021-09-26",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de/dam/jcr/397735e3-0585-46f6-a0b5-2c60c5b83de6/btw_ab49_gesamt.pdf",
+      "retrievedAt": null
+    }
+  },
+  {
+    "id": "bundestag-2025",
+    "type": "bundestag",
+    "year": 2025,
+    "date": "2025-02-23",
+    "boundarySetId": "germany-1990",
+    "singleVote": false,
+    "source": {
+      "name": "Bundeswahlleiterin",
+      "url": "https://www.bundeswahlleiterin.de",
+      "retrievedAt": null
+    }
+  }
+]

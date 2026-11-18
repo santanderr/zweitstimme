@@ -1,0 +1,79 @@
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+  src: url("./PublicSans-Thin.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 100;
+  font-display: swap;
+  src: url("./PublicSans-ThinItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./PublicSans-Light.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./PublicSans-LightItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./PublicSans-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./PublicSans-Italic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./PublicSans-Medium.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./PublicSans-MediumItalic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./PublicSans-SemiBold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./PublicSans-SemiBoldItalic.ttf") format("truetype");
+}

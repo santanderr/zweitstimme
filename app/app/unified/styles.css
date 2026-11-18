@@ -1,0 +1,216 @@
+/*
+ * Deutschland:mapped — design system
+ * ------------------------------------------------------------
+ * One source of truth for colour, semantics and type.
+ * Import it in an index.css right after `@import 'tailwindcss';`
+ * (keep the Public Sans font @import url() above both).
+ *
+ * Themes: dark is the default. Put data-theme="light" on any
+ * element to switch everything inside it.
+ *
+ * Type: Major Third scale (ratio 1.25) from a 16px / 1rem base.
+ *   step -2  0.64rem   10.24px   text-xs
+ *   step -1  0.8rem    12.8px    text-sm
+ *   step  0  1rem      16px      text-base
+ *   step  1  1.25rem   20px      text-lg
+ *   step  2  1.563rem  25px      text-xl
+ *   step  3  1.953rem  31.25px   text-2xl
+ *   step  4  2.441rem  39.06px   text-3xl
+ *   step  5  3.052rem  48.83px   text-4xl
+ *   step  6  3.815rem  61.04px   text-5xl
+ */
+
+/* ---------- Primitives ---------- */
+:root {
+    /* Brand: slate blue, built around #597590 */
+    --blue-50: #eef2f6;
+    --blue-100: #dbe3eb;
+    --blue-200: #b8c7d5;
+    --blue-300: #8fa6bc;
+    --blue-400: #6a87a3;
+    --blue-500: #597590;
+    --blue-600: #4a647c;
+    --blue-700: #3c5164;
+    --blue-800: #27384d;
+    --blue-900: #142030;
+    --blue-950: #0e1621;
+    --blue-975: #0a111a;
+
+    /* Type */
+    --font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --type-ratio: 1.25;
+    --type-base: 1rem;
+    --type-xs: 0.64rem;
+    --type-sm: 0.8rem;
+    --type-md: 1rem;
+    --type-lg: 1.25rem;
+    --type-xl: 1.563rem;
+    --type-2xl: 1.953rem;
+    --type-3xl: 2.441rem;
+    --type-4xl: 3.052rem;
+    --type-5xl: 3.815rem;
+
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* Shape */
+    --radius-full: 9999px;
+}
+
+/* ---------- Dark theme (default) ---------- */
+:root,
+[data-theme='dark'] {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --page: var(--blue-975);
+    --bar: var(--blue-950);
+    --surface: var(--blue-900);
+    --line: #243448;
+    --track: #243448;
+
+    /* Text */
+    --ink: #e4eaf0;
+    --muted: #8d9db0;
+
+    /* Primary */
+    --primary: var(--blue-500);
+    --primary-hover: var(--blue-400);
+    --primary-fg: #ffffff;
+    --focus-ring: var(--blue-300);
+
+    /* Controls */
+    --control: #172435;
+    --control-active: var(--blue-800);
+    --control-fg: #b4c1cf;
+
+    /* Semantic: subtle background, readable foreground, solid accent */
+    --info-bg: #1b3149;
+    --info-fg: #cfe2f5;
+    --info: #6aa6dc;
+    --success-bg: #163a2a;
+    --success-fg: #c9ecd8;
+    --success: #4fae7b;
+    --warning-bg: #4a3817;
+    --warning-fg: #f7e6c4;
+    --warning: #e0a63d;
+    --danger-bg: #4a1f1f;
+    --danger-fg: #f7d0cd;
+    --danger: #e0645c;
+
+    /* Map */
+    --map-stroke: #e6edf4;
+    --hatch-bg: #e9eef3;
+    --hatch-line: #c3ced9;
+    --cdu: #05090e;
+    --cdu-bar: #8d9db0;
+}
+
+/* ---------- Light theme ---------- */
+[data-theme='light'] {
+    color-scheme: light;
+
+    --page: #f3f6f9;
+    --bar: #ffffff;
+    --surface: #ffffff;
+    --line: #d3dce6;
+    --track: #cdd7e2;
+
+    --ink: #15212e;
+    --muted: #566879;
+
+    --primary: var(--blue-500);
+    --primary-hover: var(--blue-600);
+    --primary-fg: #ffffff;
+    --focus-ring: var(--blue-400);
+
+    --control: #e6ecf2;
+    --control-active: #ffffff;
+    --control-fg: #3e5164;
+
+    --info-bg: #e1ecf6;
+    --info-fg: #1f3c58;
+    --info: #2f6fa8;
+    --success-bg: #ddf1e5;
+    --success-fg: #174a30;
+    --success: #2e8a5b;
+    --warning-bg: #fdefd0;
+    --warning-fg: #5c3d07;
+    --warning: #b07614;
+    --danger-bg: #fbe1df;
+    --danger-fg: #6b1a15;
+    --danger: #c8372f;
+
+    --map-stroke: #ffffff;
+    --hatch-bg: #eef2f6;
+    --hatch-line: #c9d3dd;
+    --cdu: #2b333d;
+    --cdu-bar: #566879;
+}
+
+/* ---------- Tailwind tokens ---------- */
+@theme inline {
+    --font-sans: var(--font-family);
+
+    /* Major Third type scale, with line heights tightening as size grows */
+    --text-xs: var(--type-xs);
+    --text-xs--line-height: 1.5;
+    --text-sm: var(--type-sm);
+    --text-sm--line-height: 1.5;
+    --text-base: var(--type-md);
+    --text-base--line-height: 1.5;
+    --text-lg: var(--type-lg);
+    --text-lg--line-height: 1.4;
+    --text-xl: var(--type-xl);
+    --text-xl--line-height: 1.3;
+    --text-2xl: var(--type-2xl);
+    --text-2xl--line-height: 1.2;
+    --text-3xl: var(--type-3xl);
+    --text-3xl--line-height: 1.15;
+    --text-4xl: var(--type-4xl);
+    --text-4xl--line-height: 1.1;
+    --text-5xl: var(--type-5xl);
+    --text-5xl--line-height: 1.05;
+
+    --color-page: var(--page);
+    --color-bar: var(--bar);
+    --color-surface: var(--surface);
+    --color-line: var(--line);
+    --color-track: var(--track);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-fg: var(--primary-fg);
+    --color-focus: var(--focus-ring);
+    --color-control: var(--control);
+    --color-control-active: var(--control-active);
+    --color-control-fg: var(--control-fg);
+    --color-info: var(--info);
+    --color-info-bg: var(--info-bg);
+    --color-info-fg: var(--info-fg);
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-success-fg: var(--success-fg);
+    --color-warning: var(--warning);
+    --color-warning-bg: var(--warning-bg);
+    --color-warning-fg: var(--warning-fg);
+    --color-danger: var(--danger);
+    --color-danger-bg: var(--danger-bg);
+    --color-danger-fg: var(--danger-fg);
+}
+
+/* ---------- Base ---------- */
+html {
+    font-size: 100%; /* 16px base */
+}
+
+body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-family);
+    font-size: var(--type-base);
+    line-height: 1.5;
+}

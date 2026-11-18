@@ -1,0 +1,121 @@
+[
+  {
+    "id": "cdu",
+    "abbreviation": "CDU",
+    "name": { "de": "Christlich Demokratische Union Deutschlands", "en": "Christian Democratic Union" },
+    "foundingYear": 1945,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#1F1F1F",
+    "colorKind": "party"
+  },
+  {
+    "id": "csu",
+    "abbreviation": "CSU",
+    "name": { "de": "Christlich-Soziale Union in Bayern", "en": "Christian Social Union in Bavaria" },
+    "foundingYear": 1945,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#0080C8",
+    "colorKind": "party"
+  },
+  {
+    "id": "union",
+    "abbreviation": "CDU/CSU",
+    "name": { "de": "CDU/CSU", "en": "CDU/CSU" },
+    "foundingYear": 1949,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "aggregateOf": ["cdu", "csu"],
+    "color": "#1F1F1F",
+    "colorKind": "party"
+  },
+  {
+    "id": "spd",
+    "abbreviation": "SPD",
+    "name": { "de": "Sozialdemokratische Partei Deutschlands", "en": "Social Democratic Party" },
+    "foundingYear": 1863,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#E3000F",
+    "colorKind": "party"
+  },
+  {
+    "id": "fdp",
+    "abbreviation": "FDP",
+    "name": { "de": "Freie Demokratische Partei", "en": "Free Democratic Party" },
+    "foundingYear": 1948,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#F2C500",
+    "colorKind": "party"
+  },
+  {
+    "id": "gruene",
+    "abbreviation": "Grüne",
+    "name": { "de": "Bündnis 90/Die Grünen", "en": "Alliance 90/The Greens" },
+    "foundingYear": 1980,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "historicalNames": [
+      { "from": 1980, "to": 1993, "name": "Die Grünen" },
+      { "from": 1993, "name": "Bündnis 90/Die Grünen" }
+    ],
+    "color": "#46962B",
+    "colorKind": "party"
+  },
+  {
+    "id": "pds",
+    "abbreviation": "PDS",
+    "name": { "de": "Partei des Demokratischen Sozialismus", "en": "Party of Democratic Socialism" },
+    "foundingYear": 1990,
+    "dissolvedYear": 2007,
+    "predecessors": [],
+    "historicalNames": [
+      { "from": 1990, "to": 2005, "name": "PDS" },
+      { "from": 2005, "to": 2007, "name": "Die Linkspartei.PDS" }
+    ],
+    "color": "#BE3075",
+    "colorKind": "party"
+  },
+  {
+    "id": "linke",
+    "abbreviation": "Linke",
+    "name": { "de": "Die Linke", "en": "The Left" },
+    "foundingYear": 2007,
+    "dissolvedYear": null,
+    "predecessors": ["pds"],
+    "color": "#BE3075",
+    "colorKind": "party"
+  },
+  {
+    "id": "afd",
+    "abbreviation": "AfD",
+    "name": { "de": "Alternative für Deutschland", "en": "Alternative for Germany" },
+    "foundingYear": 2013,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#009EE0",
+    "colorKind": "party"
+  },
+  {
+    "id": "bsw",
+    "abbreviation": "BSW",
+    "name": { "de": "Bündnis Sahra Wagenknecht", "en": "Sahra Wagenknecht Alliance" },
+    "foundingYear": 2024,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#7B1E5A",
+    "colorKind": "party"
+  },
+  {
+    "id": "others",
+    "abbreviation": "Sonstige",
+    "name": { "de": "Sonstige", "en": "Others" },
+    "foundingYear": 1949,
+    "dissolvedYear": null,
+    "predecessors": [],
+    "color": "#9AA0A6",
+    "colorKind": "neutral"
+  }
+]

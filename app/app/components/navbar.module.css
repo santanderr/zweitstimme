@@ -1,0 +1,51 @@
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 56px;
+    background-color: var(--bar);
+    border-bottom: 1px solid var(--line);
+    padding-left: var(--mantine-spacing-md);
+    padding-right: var(--mantine-spacing-md);
+}
+
+.inner {
+    height: 56px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* empty square reserved for the logo */
+.logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+}
+
+.link {
+    display: block;
+    line-height: 1;
+    padding: 8px 12px;
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--control-fg);
+    font-size: var(--type-sm);
+    font-weight: var(--weight-medium);
+
+    @media (max-width: 48em) {
+        border-radius: 0;
+        padding: 16px;
+    }
+
+    @mixin hover {
+        background-color: var(--control);
+    }
+}
+
+.link[data-active] {
+    background-color: var(--control-active);
+    color: var(--ink);
+}
