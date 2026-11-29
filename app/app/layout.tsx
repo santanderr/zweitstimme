@@ -1,5 +1,5 @@
 import "@mantine/core/styles.css";
-import "./fonts/Public Sans/public-sans.css";
+import "./fonts/Switzer/switzer.css";
 import "./unified/styles.css";
 
 import {
@@ -10,6 +10,7 @@ import {
   type MantineColorsTuple,
 } from "@mantine/core";
 import type { Metadata } from "next";
+import { Navbar } from "./components/navbar";
 
 // Mantine 10-shade tuple from a semantic triplet: fg at 0, subtle background 1-4, solid 5-9.
 const tints = (bg: string, fg: string, solid: string): MantineColorsTuple => [
@@ -18,20 +19,24 @@ const tints = (bg: string, fg: string, solid: string): MantineColorsTuple => [
 
 const theme = createTheme({
   fontFamily: "var(--font-family)",
-  primaryColor: "blue",
-  primaryShade: 5,
+  primaryColor: "brand",
+  // Mantine needs literal colours to compute contrast; 0-8 mirror the green
+  // scale, 9 is the neutral dark used by light-variant buttons.
+  autoContrast: true,
+  // Matches --primary per scheme: green-700 in light, green-400 in dark.
+  primaryShade: { light: 7, dark: 4 },
   colors: {
-    blue: [
-      "var(--blue-50)",
-      "var(--blue-100)",
-      "var(--blue-200)",
-      "var(--blue-300)",
-      "var(--blue-400)",
-      "var(--blue-500)",
-      "var(--blue-600)",
-      "var(--blue-700)",
-      "var(--blue-800)",
-      "var(--blue-950)",
+    brand: [
+      "#eefaf3",
+      "#d6f3e2",
+      "#aee7c8",
+      "#7ddaab",
+      "#45cf8b",
+      "#2fb874",
+      "#259a60",
+      "#1e7b4d",
+      "#175d3b",
+      "#111111",
     ],
     dark: [
       "var(--ink)",
@@ -62,9 +67,14 @@ const theme = createTheme({
     medium: "var(--weight-medium)",
     bold: "var(--weight-bold)",
   },
-  radius: {
-    full: "var(--radius-full)",
+  spacing: {
+    xs: "var(--space-2)",
+    sm: "var(--space-3)",
+    md: "var(--space-4)",
+    lg: "var(--space-6)",
+    xl: "var(--space-8)",
   },
+  defaultRadius: 0,
   headings: {
     sizes: {
       h1: { fontSize: "var(--type-4xl)", lineHeight: "1.1" },
@@ -75,13 +85,10 @@ const theme = createTheme({
       h6: { fontSize: "var(--type-md)", lineHeight: "1.5" },
     },
   },
-  components: {
-    Button: { defaultProps: { radius: "full" } },
-  },
 });
 
 export const metadata: Metadata = {
-  title: "Deutschland: mapped.",
+  title: "Zweitstimme",
   description: "Bundestagswahlen und Parteien in Deutschland",
 };
 
@@ -93,6 +100,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <MantineProvider theme={theme} defaultColorScheme="dark">
+          <Navbar />
           {children}
         </MantineProvider>
       </body>

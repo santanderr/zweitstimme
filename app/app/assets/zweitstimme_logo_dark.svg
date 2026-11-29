@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 406 61" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-78.621659,-313.50944)">
+        <g transform="matrix(1,0,0,1,-113.211529,-255.819955)">
+            <text x="188.567px" y="629.043px" style="font-family:'Switzer-Medium', 'Switzer';font-weight:500;font-size:66.667px;fill:white;">Z<tspan style="letter-spacing:-0.27px">w</tspan>eitstimm<tspan style="letter-spacing:-1.2px">e</tspan>.</text>
+            <g transform="matrix(0.069384,-0.022327,0.023756,0.073827,416.30587,576.697151)">
+                <clipPath id="_clip1">
+                    <path d="M0,51.576C0,23.091 24.57,0 54.879,-0C148.72,0 330,0 330,0L330,146.424C330,174.909 305.43,198 275.121,198C181.28,198 0,198 0,198L0,51.576Z"/>
+                </clipPath>
+                <g clip-path="url(#_clip1)">
+                    <g transform="matrix(13.06026,3.949647,-4.202567,12.274264,-2900.708213,-977.021686)">
+                        <use xlink:href="#_Image2" x="225.505" y="0" width="26px" height="22px"/>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <image id="_Image2" width="26px" height="22px" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAWCAYAAADeiIy1AAAACXBIWXMAAA7EAAAOxAGVKw4bAAABkElEQVRIia3UvU4UURQA4G/WYd2xkAoibtQYoiRK42xoLTQxsXENtT4BTwCFhY1vIA9AtLNATbTU3oyJgcIohaGypLa4FnNZxpWFmWFPcpqbO98592cu040FbCJgfcq2JbyK+HieOVbwdgJ+5kL38KkGXs21uvhjFA3xUS5ycBL+FD/a4suEZ4T3hK/HbN8afrfFVwgvCB8I3wh7/+YTSLQ8tLtYxS300Zs8dX+Rq2kT/EHEb0R8pt5nV6ixomHEr0W806QzdJfIBob/FepGeBjhfkMYzi+TDejF7GR2E+zMcnsVDyN8qQXeyyOel3gydijJGx712Z5rCCdpCY46v3PKfNirefM6F462I8vLLaobhwvcF2/HeJybreADujfr48cV2sDWCJ872pIsZ+Z6O1z5CDxPci+Tw5Ffl4Ws0nna5rqV8TPiW9XBUaE/Hx2k8y62xIuIb0+aMPr/0nkbDfHPuJ/kkiQ3OKkIlRVBKE69fe+UnX9p2JQ6b93riH9vik+MUFgPhRAKm6GwMDUYfwH7x5WBhSNA6gAAAABJRU5ErkJggg=="/>
+    </defs>
+</svg>

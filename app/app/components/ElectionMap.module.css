@@ -1,0 +1,17 @@
+.region {
+    stroke: var(--map-stroke);
+    stroke-width: 1;
+    cursor: pointer;
+    /* The UA focus ring outlines the path's bounding box as a rectangle. */
+    outline: none;
+}
+
+.region[data-selected] {
+    stroke: var(--focus-ring);
+    stroke-width: 2.5;
+}
+
+.region:focus-visible {
+    stroke: var(--focus-ring);
+    stroke-width: 2.5;
+}

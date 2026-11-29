@@ -3,10 +3,15 @@
  * ------------------------------------------------------------
  * One source of truth for colour, semantics and type.
  * Import it in an index.css right after `@import 'tailwindcss';`
- * (keep the Public Sans font @import url() above both).
+ * (keep the Switzer font import above both).
  *
  * Themes: dark is the default. Put data-theme="light" on any
  * element to switch everything inside it.
+ *
+ * Colour: green accents on neutral blacks and greys. No green-tinted
+ * surfaces, no blue, no slate.
+ * Party colours for the map live elsewhere (parties.json) and must
+ * stay visually distinct from --primary.
  *
  * Type: Major Third scale (ratio 1.25) from a 16px / 1rem base.
  *   step -2  0.64rem   10.24px   text-xs
@@ -22,22 +27,19 @@
 
 /* ---------- Primitives ---------- */
 :root {
-    /* Brand: slate blue, built around #597590 */
-    --blue-50: #eef2f6;
-    --blue-100: #dbe3eb;
-    --blue-200: #b8c7d5;
-    --blue-300: #8fa6bc;
-    --blue-400: #6a87a3;
-    --blue-500: #597590;
-    --blue-600: #4a647c;
-    --blue-700: #3c5164;
-    --blue-800: #27384d;
-    --blue-900: #142030;
-    --blue-950: #0e1621;
-    --blue-975: #0a111a;
+    /* Brand: mint to forest green */
+    --green-50: #eefaf3;
+    --green-100: #d6f3e2;
+    --green-200: #aee7c8;
+    --green-300: #7ddaab;
+    --green-400: #45cf8b;
+    --green-500: #2fb874;
+    --green-600: #259a60;
+    --green-700: #1e7b4d;
+    --green-800: #175d3b;
 
     /* Type */
-    --font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-family: 'Switzer', ui-sans-serif, system-ui, sans-serif;
     --type-ratio: 1.25;
     --type-base: 1rem;
     --type-xs: 0.64rem;
@@ -55,8 +57,26 @@
     --weight-semibold: 600;
     --weight-bold: 700;
 
-    /* Shape */
-    --radius-full: 9999px;
+    /* Motion */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+    /* Spacing: 4px grid, matches Tailwind's --spacing base */
+    --space-1: 0.25rem;  /*  4px */
+    --space-2: 0.5rem;   /*  8px */
+    --space-3: 0.75rem;  /* 12px */
+    --space-4: 1rem;     /* 16px */
+    --space-6: 1.5rem;   /* 24px */
+    --space-8: 2rem;     /* 32px */
+    --space-12: 3rem;    /* 48px */
+    --space-16: 4rem;    /* 64px */
+
+    /* Semantic spacing: use these in layout code */
+    --gap-tight: var(--space-2);   /* label + value, icon + text */
+    --gap: var(--space-4);         /* items inside a card or list */
+    --gap-loose: var(--space-6);   /* between cards and panels */
+    --gutter: var(--space-4);      /* page edge padding */
+    --section: var(--space-12);    /* between major page sections */
 }
 
 /* ---------- Dark theme (default) ---------- */
@@ -65,89 +85,89 @@
     color-scheme: dark;
 
     /* Surfaces */
-    --page: var(--blue-975);
-    --bar: var(--blue-950);
-    --surface: var(--blue-900);
-    --line: #243448;
-    --track: #243448;
+    --page: #000000;
+    --bar: #0a0a0a;
+    --surface: #141414;
+    --line: #2e2e2e;
+    --track: #262626;
 
     /* Text */
-    --ink: #e4eaf0;
-    --muted: #8d9db0;
+    --ink: #ededed;
+    --muted: #a1a1a1;
 
-    /* Primary */
-    --primary: var(--blue-500);
-    --primary-hover: var(--blue-400);
-    --primary-fg: #ffffff;
-    --focus-ring: var(--blue-300);
+    /* Primary (light accent, so text on it is dark) */
+    --primary: var(--green-600);
+    --primary-hover: var(--green-500);
+    --primary-fg: #0a0a0a;
+    --focus-ring: var(--green-50);
 
     /* Controls */
-    --control: #172435;
-    --control-active: var(--blue-800);
-    --control-fg: #b4c1cf;
+    --control: #1a1a1a;
+    --control-active: #262626;
+    --control-fg: #b8b8b8;
 
     /* Semantic: subtle background, readable foreground, solid accent */
-    --info-bg: #1b3149;
-    --info-fg: #cfe2f5;
-    --info: #6aa6dc;
+    --info-bg: #3d3610;
+    --info-fg: #f6eeb8;
+    --info: #ebcf23; /* hints and explanations (e.g. Baden-Württemberg unified before 1952) */
     --success-bg: #163a2a;
     --success-fg: #c9ecd8;
     --success: #4fae7b;
-    --warning-bg: #4a3817;
-    --warning-fg: #f7e6c4;
-    --warning: #e0a63d;
+    --warning-bg: #4a2c17;
+    --warning-fg: #f7dcc4;
+    --warning: #e08a3d;
     --danger-bg: #4a1f1f;
     --danger-fg: #f7d0cd;
     --danger: #e0645c;
 
     /* Map */
-    --map-stroke: #e6edf4;
-    --hatch-bg: #e9eef3;
-    --hatch-line: #c3ced9;
-    --cdu: #05090e;
-    --cdu-bar: #8d9db0;
+    --map-stroke: #e8e8e8;
+    --hatch-bg: #ebebeb;
+    --hatch-line: #c6c6c6;
+    --cdu: #050505;
+    --cdu-bar: #a1a1a1;
 }
 
 /* ---------- Light theme ---------- */
 [data-theme='light'] {
     color-scheme: light;
 
-    --page: #f3f6f9;
+    --page: #f5f5f5;
     --bar: #ffffff;
     --surface: #ffffff;
-    --line: #d3dce6;
-    --track: #cdd7e2;
+    --line: #dedede;
+    --track: #d8d8d8;
 
-    --ink: #15212e;
-    --muted: #566879;
+    --ink: #111111;
+    --muted: #5c5c5c;
 
-    --primary: var(--blue-500);
-    --primary-hover: var(--blue-600);
+    --primary: var(--green-700);
+    --primary-hover: var(--green-800);
     --primary-fg: #ffffff;
-    --focus-ring: var(--blue-400);
+    --focus-ring: var(--green-600);
 
-    --control: #e6ecf2;
+    --control: #ebebeb;
     --control-active: #ffffff;
-    --control-fg: #3e5164;
+    --control-fg: #404040;
 
-    --info-bg: #e1ecf6;
-    --info-fg: #1f3c58;
-    --info: #2f6fa8;
+    --info-bg: #fbf3c4;
+    --info-fg: #5a4d05;
+    --info: #b89b00;
     --success-bg: #ddf1e5;
     --success-fg: #174a30;
     --success: #2e8a5b;
-    --warning-bg: #fdefd0;
-    --warning-fg: #5c3d07;
-    --warning: #b07614;
+    --warning-bg: #fde5cf;
+    --warning-fg: #5c3107;
+    --warning: #c06a14;
     --danger-bg: #fbe1df;
     --danger-fg: #6b1a15;
     --danger: #c8372f;
 
     --map-stroke: #ffffff;
-    --hatch-bg: #eef2f6;
-    --hatch-line: #c9d3dd;
-    --cdu: #2b333d;
-    --cdu-bar: #566879;
+    --hatch-bg: #efefef;
+    --hatch-line: #cacaca;
+    --cdu: #2b2b2b;
+    --cdu-bar: #5c5c5c;
 }
 
 /* ---------- Tailwind tokens ---------- */
@@ -208,9 +228,22 @@ html {
 }
 
 body {
+    margin: 0;
     background: var(--page);
     color: var(--ink);
     font-family: var(--font-family);
     font-size: var(--type-base);
     line-height: 1.5;
+}
+
+.kreis {
+    stroke: var(--line);
+    stroke-width: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kreis:hover {
+        stroke: var(--primary);
+        stroke-width: 1.5;
+    }
 }

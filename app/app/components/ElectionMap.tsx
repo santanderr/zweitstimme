@@ -6,6 +6,9 @@ import type { Topology } from "topojson-specification";
 import type { ElectionResults, MapMetric, Party, RegionId } from "../election-map/types";
 import { regionFeatures } from "../election-map/lib/geo";
 import { regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
+import classes from "./ElectionMap.module.css";
+import KreiseLayer from "./LayerLandkreise";
+
 
 const WIDTH = 512;
 const HEIGHT = 600;
@@ -20,6 +23,8 @@ interface Props {
   metric: MapMetric;
   selectedRegionId: RegionId | null;
   onSelect: (id: RegionId | null) => void;
+  year: number;
+  showCounties: boolean;
 }
 
 export default function ElectionMap({
@@ -30,6 +35,8 @@ export default function ElectionMap({
   metric,
   selectedRegionId,
   onSelect,
+  year,
+  showCounties
 }: Props) {
   // Fit the projection to the background only, so the map does not jump between elections.
   const { path, backgroundFeatures } = useMemo(() => {
@@ -110,10 +117,12 @@ export default function ElectionMap({
             <path
               key={regionId}
               d={path(f) ?? undefined}
+              className={classes.region}
               role="button"
-              tabIndex={0}
               aria-label={label}
               aria-pressed={selected}
+              tabIndex={0}
+              data-selected={selected || undefined}
               onClick={() => onSelect(selected ? null : regionId)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
@@ -121,18 +130,14 @@ export default function ElectionMap({
                   onSelect(selected ? null : regionId);
                 }
               }}
-              style={{
-                fill: regionFill(byRegion.get(regionId), metric, partiesById),
-                stroke: selected ? "var(--focus-ring)" : "var(--map-stroke)",
-                strokeWidth: selected ? 2.5 : 1,
-                cursor: "pointer",
-              }}
+              style={{ fill: regionFill(byRegion.get(regionId), metric, partiesById) }}
             >
               <title>{label}</title>
             </path>
           );
         })}
       </g>
+      <KreiseLayer path={path} year={year} visible={showCounties} />
     </svg>
   );
 }

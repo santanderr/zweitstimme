@@ -1,51 +1,79 @@
-.header {
+.nav {
     position: sticky;
     top: 0;
     z-index: 100;
-    height: 56px;
-    background-color: var(--bar);
-    border-bottom: 1px solid var(--line);
-    padding-left: var(--mantine-spacing-md);
-    padding-right: var(--mantine-spacing-md);
 }
 
+/* Aligns with the Mantine xl Container used by the page. */
 .inner {
-    height: 56px;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-8);
+    max-width: var(--container-size-xl, 82.5rem);
+    margin-inline: auto;
+    padding: var(--space-3) var(--gutter);
+}
+
+.brand {
+    display: flex;
     align-items: center;
 }
 
-/* empty square reserved for the logo */
+.brand:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+}
+
 .logo {
-    width: 32px;
-    height: 32px;
-    flex-shrink: 0;
-    border: 1px dashed var(--line);
-    border-radius: 4px;
+    height: 28px;
+    width: auto;
+}
+
+.logoLight {
+    display: none;
+}
+
+:global([data-mantine-color-scheme='light']) .logoDark {
+    display: none;
+}
+
+:global([data-mantine-color-scheme='light']) .logoLight {
+    display: block;
 }
 
 .link {
-    display: block;
-    line-height: 1;
-    padding: 8px 12px;
-    border-radius: 4px;
+    display: inline-block;
+    color: var(--muted);
+    font-size: var(--type-md);
     text-decoration: none;
-    color: var(--control-fg);
-    font-size: var(--type-sm);
-    font-weight: var(--weight-medium);
+    transition:
+        color 160ms var(--ease-out),
+        transform 160ms var(--ease-out);
+}
 
-    @media (max-width: 48em) {
-        border-radius: 0;
-        padding: 16px;
-    }
-
-    @mixin hover {
-        background-color: var(--control);
+@media (hover: hover) and (pointer: fine) {
+    .link:hover {
+        color: var(--ink);
+        text-decoration: underline;
+        text-underline-offset: 6px;
     }
 }
 
-.link[data-active] {
-    background-color: var(--control-active);
-    color: var(--ink);
+.link:active {
+    transform: scale(0.97);
+}
+
+.link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link {
+        transition: none;
+    }
+
+    .link:active {
+        transform: none;
+    }
 }

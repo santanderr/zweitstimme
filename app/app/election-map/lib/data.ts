@@ -1,5 +1,5 @@
 import type { Topology } from "topojson-specification";
-import type { BoundarySetId, Election, Party } from "../types";
+import type { BoundarySetId, Election, ElectionResults, Party } from "../types";
 
 const cache = new Map<string, Promise<unknown>>();
 
@@ -25,13 +25,18 @@ export const loadParties = () => getJson<Party[]>("/data/parties.json");
 export const loadBoundarySet = (id: BoundarySetId) =>
   getJson<Topology>(`/data/boundaries/${id}.topo.json`);
 
+export const loadResults = (electionId: string) =>
+  getJson<ElectionResults>(`/data/results/${electionId}.json`);
+
 export interface LoadedData {
   elections: Election[];
   parties: Party[];
   boundarySets: Record<BoundarySetId, Topology>;
+  /** results by election id */
+  results: Record<string, ElectionResults>;
 }
 
-/** The three boundary sets are only 25-41 KB each, so load them all up front. */
+/** Boundaries (25-41 KB each) and results (a few KB per election) are small, so load everything up front. */
 export async function loadAll(): Promise<LoadedData> {
   const [elections, parties, w49, w57, g90] = await Promise.all([
     loadElections(),
@@ -40,9 +45,11 @@ export async function loadAll(): Promise<LoadedData> {
     loadBoundarySet("west-1957"),
     loadBoundarySet("germany-1990"),
   ]);
+  const resultList = await Promise.all(elections.map((e) => loadResults(e.id)));
   return {
     elections,
     parties,
     boundarySets: { "west-1949": w49, "west-1957": w57, "germany-1990": g90 },
+    results: Object.fromEntries(resultList.map((r) => [r.electionId, r])),
   };
 }
