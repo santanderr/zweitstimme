@@ -1,26 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Alert,
-  Container,
-  Grid,
-  Group,
-  Loader,
-  Paper,
-  SegmentedControl,
-  Select,
-  Stack,
-  Text,
-  Title,
-  Switch,
-} from "@mantine/core";
+import { Switch } from "@base-ui/react/switch";
+import { Toggle } from "@base-ui/react/toggle";
+import { ToggleGroup } from "@base-ui/react/toggle-group";
 import ElectionMap from "./ElectionMap";
 import ElectionSlider from "@/app/components/slider";
 import { loadAll, type LoadedData } from "../election-map/lib/data";
 import { regionFeatures } from "../election-map/lib/geo";
 import { sharesOf } from "../election-map/lib/colors";
 import type { MapMetric, RegionId } from "../election-map/types";
+import classes from "./ElectionExplorer.module.css";
 
 const STEP_MS = 1500;
 
@@ -56,7 +46,6 @@ export default function ElectionExplorer() {
 
   const election = data?.elections[index];
   const boundaries = data && election ? data.boundarySets[election.boundarySetId] : null;
-
   const results = data && election ? (data.results[election.id] ?? null) : null;
 
   const metric: MapMetric = useMemo(
@@ -74,18 +63,19 @@ export default function ElectionExplorer() {
 
   if (error) {
     return (
-      <Container py="md">
-        <Alert color="red" title="Could not load data">
-          {error}
-        </Alert>
-      </Container>
+      <div className={classes.container}>
+        <div className={classes.alert} role="alert">
+          <p className={classes.alertTitle}>Could not load data</p>
+          <p className={classes.muted}>{error}</p>
+        </div>
+      </div>
     );
   }
   if (!data || !election || !boundaries) {
     return (
-      <Container py="xl">
-        <Loader />
-      </Container>
+      <div className={classes.container} style={{ paddingTop: "var(--space-8)", paddingBottom: "var(--space-8)" }}>
+        <div className={classes.loader} role="status" aria-label="Loading" />
+      </div>
     );
   }
 
@@ -101,40 +91,62 @@ export default function ElectionExplorer() {
   }
 
   return (
-    <Container size="xl" py="md">
-      <Stack gap="md">
-        <Title order={3}>Bundestag elections, 1949 to 2025</Title>
+    <div id="election-map" className={classes.container}>
+      <div className={classes.stack}>
+        <div className={classes.controls}>
+          <ToggleGroup
+            className={classes.toggleGroup}
+            value={[metricKind]}
+            onValueChange={(value) => {
+              const next = value[0];
+              if (next === "winner" || next === "share") setMetricKind(next);
+            }}
+          >
+            <Toggle className={classes.toggle} value="winner">
+              Winner
+            </Toggle>
+            <Toggle className={classes.toggle} value="share">
+              Vote share
+            </Toggle>
+          </ToggleGroup>
 
-
-        <Group>
-          <SegmentedControl
-            value={metricKind}
-            onChange={(v) => setMetricKind(v as "winner" | "share")}
-            data={[
-              { value: "winner", label: "Winner" },
-              { value: "share", label: "Vote share" },
-            ]}
-          />
           {metricKind === "share" && (
-            <Select
+            <select
+              className={classes.select}
               aria-label="Party"
-              data={partyOptions}
               value={sharePartyId}
-              onChange={(v) => v && setSharePartyId(v)}
-              allowDeselect={false}
-              w={140}
-            />
+              onChange={(e) => setSharePartyId(e.target.value)}
+            >
+              {partyOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           )}
 
-          <Switch
-              label="Counties"
+          <label className={classes.switchRow}>
+            <Switch.Root
+              className={classes.switchRoot}
               checked={showCounties}
-              onChange={(e) => setShowCounties(e.currentTarget.checked)}
-          />
-        </Group>
+              onCheckedChange={setShowCounties}
+            >
+              <Switch.Thumb className={classes.switchThumb} />
+            </Switch.Root>
+            <span>Counties</span>
+          </label>
+        </div>
 
-        <Grid>
-          <Grid.Col span={{ base: 12, md: 8 }}>
+        <ElectionSlider
+          elections={data.elections}
+          index={index}
+          onChange={setIndex}
+          playing={playing}
+          onTogglePlay={togglePlay}
+        />
+
+        <div className={classes.grid}>
+          <div>
             <ElectionMap
               background={data.boundarySets["germany-1990"]}
               boundaries={boundaries}
@@ -146,55 +158,43 @@ export default function ElectionExplorer() {
               year={election.year}
               showCounties={showCounties}
             />
-          </Grid.Col>
+          </div>
 
-          <Grid.Col span={{ base: 12, md: 4 }}>
-            <Paper withBorder p="md">
-              {!selected && <Text c="dimmed">Click a state to see its results.</Text>}
+          <div>
+            <div className={classes.panel}>
+              {!selected && <p className={classes.muted}>Click a state to see its results.</p>}
               {selected && (
-                <Stack gap="xs">
-                  <Title order={4}>{selectedFeature?.properties.name ?? selected}</Title>
-                  <Text c="dimmed" size="sm">
-                    Bundestag {election.year}
-                  </Text>
-                  {!selectedResult && (
-                    <Text>No data for this region in this election.</Text>
-                  )}
+                <div className={classes.panelStack}>
+                  <h4 className={classes.panelTitle}>{selectedFeature?.properties.name ?? selected}</h4>
+                  <p className={`${classes.muted} ${classes.small}`}>Bundestag {election.year}</p>
+                  {!selectedResult && <p className={classes.muted}>No data for this region in this election.</p>}
                   {selectedResult && (
                     <>
-                      <Text size="sm">
+                      <p className={classes.small}>
                         Turnout: {((selectedResult.voters / selectedResult.eligible) * 100).toFixed(1)}%
-                      </Text>
+                      </p>
                       {Object.entries(sharesOf(selectedResult))
                         .sort((a, b) => b[1] - a[1])
                         .map(([id, share]) => (
-                          <Group key={id} justify="space-between">
-                            <Text size="sm">{partiesById.get(id)?.abbreviation ?? id}</Text>
-                            <Text size="sm">{(share * 100).toFixed(1)}%</Text>
-                          </Group>
+                          <div key={id} className={classes.row}>
+                            <p>{partiesById.get(id)?.abbreviation ?? id}</p>
+                            <p>{(share * 100).toFixed(1)}%</p>
+                          </div>
                         ))}
                     </>
                   )}
-                </Stack>
+                </div>
               )}
-            </Paper>
-          </Grid.Col>
-        </Grid>
+            </div>
+          </div>
+        </div>
+
         {showCounties && (
-            <Text size="xs" c="dimmed">
-              County borders: © GeoBasis-DE / BKG (2025)
-            </Text>
+          <p className={`${classes.muted} ${classes.xs}`}>
+            County borders: © GeoBasis-DE / BKG (2025)
+          </p>
         )}
-
-
-        <ElectionSlider
-          elections={data.elections}
-          index={index}
-          onChange={setIndex}
-          playing={playing}
-          onTogglePlay={togglePlay}
-        />
-      </Stack>
-    </Container>
+      </div>
+    </div>
   );
 }

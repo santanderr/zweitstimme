@@ -1,7 +1,13 @@
 import ElectionExplorer from "./components/ElectionExplorer";
+import Hero from "./components/hero";
 
 function App() {
-  return <ElectionExplorer />;
+  return (
+    <>
+      <Hero />
+      <ElectionExplorer />
+    </>
+  );
 }
 
 export default App;

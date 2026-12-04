@@ -1,0 +1,182 @@
+.row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+}
+
+/* ---- Play / pause ---- */
+
+.play {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+        color 120ms var(--ease-out),
+        border-color 120ms var(--ease-out);
+}
+
+.play:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.play:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* ---- Rail ---- */
+
+.rail {
+    flex: 1 1 auto;
+    min-width: 0;
+    /* Lets the year bubble overhang the first and last tick without clipping. */
+    padding-inline: 1.5rem;
+}
+
+.root {
+    display: block;
+}
+
+.railInner {
+    position: relative;
+}
+
+/* Year readout, pinned above the thumb. */
+.yearTrack {
+    position: relative;
+    height: 1.75rem;
+    pointer-events: none;
+}
+
+.year {
+    position: absolute;
+    bottom: 0;
+    /* Kept as `translate` so Motion can own `transform` for the enter/exit animation. */
+    translate: -50% 0;
+    font-size: var(--type-xl);
+    font-weight: var(--weight-semibold);
+    line-height: 1.1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.control {
+    display: flex;
+    align-items: center;
+    padding-block: 0.75rem;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.track {
+    width: 100%;
+    height: 2px;
+    background: var(--line);
+    user-select: none;
+}
+
+.indicator {
+    background: var(--primary);
+    transition: width 180ms var(--ease-out);
+}
+
+.tick {
+    position: absolute;
+    top: 50%;
+    width: 1px;
+    height: 9px;
+    background: var(--line);
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+.tick[data-passed] {
+    background: var(--primary);
+}
+
+.thumb {
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--page);
+    background: var(--primary);
+    z-index: 2;
+    transition: inset-inline-start 180ms var(--ease-out);
+}
+
+.thumb:has(:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* While dragging, follow the pointer with no easing. */
+.root[data-dragging] .indicator,
+.root[data-dragging] .thumb {
+    transition: none;
+}
+
+/* ---- Year labels ---- */
+
+.labels {
+    position: relative;
+    height: 1rem;
+    margin-top: var(--space-1);
+}
+
+.label {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: var(--type-xs);
+    line-height: 1;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.label[data-edge="start"] {
+    transform: none;
+}
+
+.label[data-edge="end"] {
+    transform: translateX(-100%);
+}
+
+.label[data-active] {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 48em) {
+    .rail {
+        padding-inline: 1.25rem;
+    }
+
+    .year {
+        font-size: var(--type-lg);
+    }
+
+    /* The big year above the thumb is enough on narrow screens. */
+    .labels {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .indicator,
+    .thumb {
+        transition: none;
+    }
+}

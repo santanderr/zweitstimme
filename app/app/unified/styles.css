@@ -75,7 +75,7 @@
     --gap-tight: var(--space-2);   /* label + value, icon + text */
     --gap: var(--space-4);         /* items inside a card or list */
     --gap-loose: var(--space-6);   /* between cards and panels */
-    --gutter: var(--space-4);      /* page edge padding */
+    --gutter: var(--space-6);      /* page edge padding */
     --section: var(--space-12);    /* between major page sections */
 }
 
@@ -246,4 +246,8 @@ body {
         stroke: var(--primary);
         stroke-width: 1.5;
     }
+}
+
+#election-map {
+    scroll-margin-top: 5rem;
 }
