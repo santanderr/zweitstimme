@@ -2,8 +2,6 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
-/hero/*
-  Cache-Control: public, max-age=31536000, immutable
 
 # Data files keep their names between releases, so let browsers revalidate (ETag) instead of caching them blindly.
 /data/*

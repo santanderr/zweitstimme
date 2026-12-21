@@ -73,6 +73,33 @@
     margin: 0;
 }
 
+.gain {
+    color: var(--ink);
+}
+
+.loss {
+    color: var(--muted);
+}
+
+.legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    max-width: 22rem;
+    margin-bottom: var(--space-3);
+}
+
+.legendBar {
+    height: 0.5rem;
+}
+
+.legendLabels {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--type-xs);
+    color: var(--muted);
+}
+
 .alert {
     border: 1px solid var(--danger);
     background: color-mix(in srgb, var(--danger) 12%, transparent);

@@ -67,16 +67,32 @@ export interface RegionResult {
     votes: Record<PartyId, number>; // absolute votes, shares are computed client-side
 }
 
+/** What the "Change" view needs from the previous election: shares only, so no turnout. */
+export type PreviousRegionResult = Pick<RegionResult, "regionId" | "valid" | "votes">;
+
+export interface PreviousResults {
+    year: number; // year of the previous election
+    /**
+     * "same-division": the previous election used the same regions.
+     * "vorperiode": the Bundeswahlleiterin recomputed the previous result for this election's Wahlkreise.
+     */
+    basis: "same-division" | "vorperiode";
+    results: PreviousRegionResult[];
+}
+
 export interface ElectionResults {
     electionId: string;
     voteType: VoteType; // default: "second"
     results: RegionResult[]; // only regions that have data
+    /** Wahlkreis files only; the Länder view derives this from the preceding election. */
+    previous?: PreviousResults;
 }
 
 // --- Derived helpers (client side) ---
 
 export type MapMetric =
     | { kind: "winner" }
-    | { kind: "share"; partyId: PartyId };
+    | { kind: "share"; partyId: PartyId }
+    | { kind: "change"; partyId: PartyId }; // gain/loss in percentage points vs the previous election
 
 export type RegionStatus = "data" | "no-data";

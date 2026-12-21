@@ -8,8 +8,8 @@ import ElectionMap from "./ElectionMap";
 import ElectionSlider from "@/app/components/slider";
 import { loadAll, loadBoundarySet, loadConstituencyResults, type LoadedData } from "../election-map/lib/data";
 import { regionFeatures } from "../election-map/lib/geo";
-import { sharesOf } from "../election-map/lib/colors";
-import type { ElectionResults, MapMetric, RegionId } from "../election-map/types";
+import { CHANGE_SCALE_MAX, changeFill, changeInPoints, formatChange, sharesOf } from "../election-map/lib/colors";
+import type { ElectionResults, MapMetric, PreviousResults, RegionId } from "../election-map/types";
 import type { Topology } from "topojson-specification";
 import classes from "./ElectionExplorer.module.css";
 
@@ -21,7 +21,7 @@ export default function ElectionExplorer() {
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [metricKind, setMetricKind] = useState<"winner" | "share">("winner");
+  const [metricKind, setMetricKind] = useState<"winner" | "share" | "change">("winner");
   const [sharePartyId, setSharePartyId] = useState("union");
   const [selected, setSelected] = useState<RegionId | null>(null);
   const [showConstituencies, setShowConstituencies] = useState(false);
@@ -80,7 +80,7 @@ export default function ElectionExplorer() {
   const results = data && election ? (constituencyView ? wkResult! : (data.results[election.id] ?? null)) : null;
 
   const metric: MapMetric = useMemo(
-    () => (metricKind === "winner" ? { kind: "winner" } : { kind: "share", partyId: sharePartyId }),
+    () => (metricKind === "winner" ? { kind: "winner" } : { kind: metricKind, partyId: sharePartyId }),
     [metricKind, sharePartyId],
   );
 
@@ -116,6 +116,19 @@ export default function ElectionExplorer() {
   );
   const selectedResult = results?.results.find((r) => r.regionId === selected);
 
+  // Previous election on the current regions, for the "Change" view and the panel deltas.
+  // Wahlkreise: shipped with the results (official recomputation or identical division).
+  // Länder: the region ids are stable across all Länder sets, so the preceding election is used as is.
+  const previousElection = index > 0 ? data.elections[index - 1] : undefined;
+  const previousLanderResults = previousElection ? data.results[previousElection.id] : undefined;
+  const previous: PreviousResults | null = constituencyView
+    ? (wkResult?.previous ?? null)
+    : previousElection && previousLanderResults
+      ? { year: previousElection.year, basis: "same-division", results: previousLanderResults.results }
+      : null;
+  const selectedPrevious = previous?.results.find((r) => r.regionId === selected);
+  const metricParty = partiesById.get(sharePartyId);
+
   function togglePlay() {
     if (!playing && index >= last) setIndex(0); // restart from the beginning
     setPlaying((p) => !p);
@@ -130,7 +143,7 @@ export default function ElectionExplorer() {
             value={[metricKind]}
             onValueChange={(value) => {
               const next = value[0];
-              if (next === "winner" || next === "share") setMetricKind(next);
+              if (next === "winner" || next === "share" || next === "change") setMetricKind(next);
             }}
           >
             <Toggle className={classes.toggle} value="winner">
@@ -139,9 +152,12 @@ export default function ElectionExplorer() {
             <Toggle className={classes.toggle} value="share">
               Vote share
             </Toggle>
+            <Toggle className={classes.toggle} value="change">
+              Change
+            </Toggle>
           </ToggleGroup>
 
-          {metricKind === "share" && (
+          {metricKind !== "winner" && (
             <select
               className={classes.select}
               aria-label="Party"
@@ -181,10 +197,37 @@ export default function ElectionExplorer() {
 
         <div className={classes.grid}>
           <div>
+            {metricKind === "change" && (
+              <div className={classes.legend}>
+                <div
+                  className={classes.legendBar}
+                  aria-hidden="true"
+                  style={
+                    metricParty
+                      ? {
+                          background: `linear-gradient(to right in oklab, ${changeFill(-CHANGE_SCALE_MAX, metricParty.color)}, ${changeFill(0, metricParty.color)} 50%, ${changeFill(CHANGE_SCALE_MAX, metricParty.color)})`,
+                        }
+                      : undefined
+                  }
+                />
+                <div className={classes.legendLabels}>
+                  <span>−{CHANGE_SCALE_MAX} pts or more</span>
+                  <span>no change</span>
+                  <span>+{CHANGE_SCALE_MAX} pts or more</span>
+                </div>
+                <p className={`${classes.muted} ${classes.xs}`} role="status">
+                  {metricParty?.abbreviation ?? sharePartyId}, change in vote share
+                  {previous ? ` vs. ${previous.year}` : ""}.{" "}
+                  {!previous && "No earlier election to compare with in this view. "}
+                  Dark gray: no comparison possible (region or party did not exist in the previous election).
+                </p>
+              </div>
+            )}
             <ElectionMap
               background={data.boundarySets["germany-1990"]}
               boundaries={boundaries}
               results={results}
+              previous={previous}
               parties={data.parties}
               metric={metric}
               selectedRegionId={selected}
@@ -210,12 +253,29 @@ export default function ElectionExplorer() {
                       <p className={classes.small}>
                         Turnout: {((selectedResult.voters / selectedResult.eligible) * 100).toFixed(1)}%
                       </p>
+                      {previous && selectedPrevious && (
+                        <p className={`${classes.muted} ${classes.xs}`}>Change in points vs. {previous.year}</p>
+                      )}
                       {Object.entries(sharesOf(selectedResult))
                         .sort((a, b) => b[1] - a[1])
                         .map(([id, share]) => (
                           <div key={id} className={classes.row}>
                             <p>{partiesById.get(id)?.abbreviation ?? id}</p>
-                            <p>{(share * 100).toFixed(1)}%</p>
+                            <p>
+                              {(share * 100).toFixed(1)}%
+                              {(() => {
+                                const d = changeInPoints(
+                                  selectedResult,
+                                  selectedPrevious,
+                                  id,
+                                  partiesById,
+                                  previous?.year,
+                                );
+                                return d === null ? null : (
+                                  <span className={d >= 0 ? classes.gain : classes.loss}> {formatChange(d)}</span>
+                                );
+                              })()}
+                            </p>
                           </div>
                         ))}
                     </>
@@ -237,6 +297,9 @@ export default function ElectionExplorer() {
             {election.year < 1998 &&
               "; ZEIT ONLINE, CC BY-SA 4.0 (before 1998: digitised from maps, not official, positions may be off by up to a few kilometres)"}
             .
+            {previous?.basis === "vorperiode" &&
+              ` Change: previous result (${previous.year}) as recomputed by the Bundeswahlleiterin for the current constituencies.`}
+            {!previous && " Change is only available where the constituencies stayed comparable; use the states view otherwise."}
           </p>
         )}
       </div>

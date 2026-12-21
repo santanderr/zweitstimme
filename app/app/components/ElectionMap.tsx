@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 import { geoMercator, geoPath } from "d3-geo";
 import type { Topology } from "topojson-specification";
-import type { ElectionResults, MapMetric, Party, RegionId } from "../election-map/types";
+import type { ElectionResults, MapMetric, Party, PreviousResults, RegionId } from "../election-map/types";
 import { regionFeatures } from "../election-map/lib/geo";
-import { regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
+import { changeInPoints, formatChange, regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
 import classes from "./ElectionMap.module.css";
 
 
@@ -18,6 +18,8 @@ interface Props {
   /** boundary set of the current election */
   boundaries: Topology;
   results: ElectionResults | null;
+  /** previous election on the same regions; only used by the "change" metric */
+  previous?: PreviousResults | null;
   parties: Party[];
   metric: MapMetric;
   selectedRegionId: RegionId | null;
@@ -30,6 +32,7 @@ export default function ElectionMap({
   background,
   boundaries,
   results,
+  previous = null,
   parties,
   metric,
   selectedRegionId,
@@ -56,12 +59,21 @@ export default function ElectionMap({
     [results],
   );
 
+  const prevByRegion = useMemo(
+    () => new Map((previous?.results ?? []).map((r) => [r.regionId, r])),
+    [previous],
+  );
+
   function describe(regionId: RegionId, name: string): string {
     const r = byRegion.get(regionId);
     if (!r) return `${name}: no data`;
     if (metric.kind === "winner") {
       const w = winnerId(r, partiesById);
       return `${name}: ${w ? (partiesById.get(w)?.abbreviation ?? w) : "no winner"}`;
+    }
+    if (metric.kind === "change") {
+      const d = changeInPoints(r, prevByRegion.get(regionId), metric.partyId, partiesById, previous?.year);
+      return `${name}: ${d === null ? "no comparison" : `${formatChange(d)} points`}`;
     }
     const share = sharesOf(r)[metric.partyId] ?? 0;
     return `${name}: ${(share * 100).toFixed(1)}%`;
@@ -129,7 +141,7 @@ export default function ElectionMap({
                   onSelect(selected ? null : regionId);
                 }
               }}
-              style={{ fill: regionFill(byRegion.get(regionId), metric, partiesById) }}
+              style={{ fill: regionFill(byRegion.get(regionId), metric, partiesById, prevByRegion.get(regionId), previous?.year) }}
             >
               <title>{label}</title>
             </path>

@@ -1,10 +1,5 @@
 import ElectionExplorer from "./components/ElectionExplorer";
-function App() {
-  return (
-    <>
-      <ElectionExplorer />
-    </>
-  );
-}
 
-export default App;
+export default function App() {
+  return <ElectionExplorer />;
+}
