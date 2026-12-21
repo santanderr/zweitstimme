@@ -7,7 +7,6 @@ import type { ElectionResults, MapMetric, Party, RegionId } from "../election-ma
 import { regionFeatures } from "../election-map/lib/geo";
 import { regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
 import classes from "./ElectionMap.module.css";
-import KreiseLayer from "./LayerLandkreise";
 
 
 const WIDTH = 512;
@@ -23,8 +22,8 @@ interface Props {
   metric: MapMetric;
   selectedRegionId: RegionId | null;
   onSelect: (id: RegionId | null) => void;
-  year: number;
-  showCounties: boolean;
+  /** constituency view: 250-330 regions, so draw hairline borders */
+  fine?: boolean;
 }
 
 export default function ElectionMap({
@@ -35,8 +34,7 @@ export default function ElectionMap({
   metric,
   selectedRegionId,
   onSelect,
-  year,
-  showCounties
+  fine = false,
 }: Props) {
   // Fit the projection to the background only, so the map does not jump between elections.
   const { path, backgroundFeatures } = useMemo(() => {
@@ -75,7 +73,8 @@ export default function ElectionMap({
       width="100%"
       style={{ display: "block", maxHeight: "80vh" }}
       role="group"
-      aria-label="Map of German states"
+      className={fine ? classes.fine : undefined}
+      aria-label={fine ? "Map of German constituencies" : "Map of German states"}
     >
       <defs>
         <pattern
@@ -137,7 +136,6 @@ export default function ElectionMap({
           );
         })}
       </g>
-      <KreiseLayer path={path} year={year} visible={showCounties} />
     </svg>
   );
 }

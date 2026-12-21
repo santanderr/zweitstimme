@@ -12,7 +12,8 @@ export type LocalizedText = Record<Locale, string>;
  */
 export type RegionId = string;
 export type PartyId = string;
-export type BoundarySetId = "west-1949" | "west-1957" | "germany-1990";
+/** Länder sets, plus one "wk-<year>" Wahlkreis set per constituency division (see pipeline/build-wahlkreise.py). */
+export type BoundarySetId = "west-1949" | "west-1957" | "germany-1990" | `wk-${number}`;
 
 // v1 covers Bundestag elections only. Widen this later (Landtag, Europa).
 export type ElectionType = "bundestag";
@@ -37,7 +38,8 @@ export interface Election {
     type: ElectionType;
     year: number;
     date: string; // ISO, "1972-11-19"
-    boundarySetId: BoundarySetId;
+    boundarySetId: BoundarySetId; // Länder level
+    constituencySetId?: BoundarySetId; // Wahlkreis level ("wk-<year>"), loaded on demand
     singleVote: boolean; // true for 1949: one vote, stored as the party vote
     source: SourceRef;
 }
