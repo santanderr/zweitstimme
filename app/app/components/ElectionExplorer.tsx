@@ -6,10 +6,11 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import ElectionMap from "./ElectionMap";
 import ElectionSlider from "@/app/components/slider";
-import { loadAll, type LoadedData } from "../election-map/lib/data";
+import { loadAll, loadBoundarySet, loadConstituencyResults, type LoadedData } from "../election-map/lib/data";
 import { regionFeatures } from "../election-map/lib/geo";
 import { sharesOf } from "../election-map/lib/colors";
-import type { MapMetric, RegionId } from "../election-map/types";
+import type { ElectionResults, MapMetric, RegionId } from "../election-map/types";
+import type { Topology } from "topojson-specification";
 import classes from "./ElectionExplorer.module.css";
 
 const STEP_MS = 1500;
@@ -23,7 +24,10 @@ export default function ElectionExplorer() {
   const [metricKind, setMetricKind] = useState<"winner" | "share">("winner");
   const [sharePartyId, setSharePartyId] = useState("union");
   const [selected, setSelected] = useState<RegionId | null>(null);
-  const [showCounties, setShowCounties] = useState(false);
+  const [showConstituencies, setShowConstituencies] = useState(false);
+  // Wahlkreis data is loaded on demand and kept, so moving the slider back and forth stays instant.
+  const [wkBoundaries, setWkBoundaries] = useState<Record<string, Topology>>({});
+  const [wkResults, setWkResults] = useState<Record<string, ElectionResults>>({});
 
   useEffect(() => {
     loadAll()
@@ -45,8 +49,35 @@ export default function ElectionExplorer() {
   }, [playing, index, last]);
 
   const election = data?.elections[index];
-  const boundaries = data && election ? data.boundarySets[election.boundarySetId] : null;
-  const results = data && election ? (data.results[election.id] ?? null) : null;
+
+  const setId = election?.constituencySetId;
+  const electionId = election?.id;
+  useEffect(() => {
+    if (!showConstituencies || !setId || !electionId) return;
+    let cancelled = false;
+    const sid = setId as `wk-${number}`;
+    if (!wkBoundaries[sid]) {
+      loadBoundarySet(sid)
+        .then((t) => !cancelled && setWkBoundaries((m) => ({ ...m, [sid]: t })))
+        .catch((e) => !cancelled && setError(String(e)));
+    }
+    if (!wkResults[electionId]) {
+      loadConstituencyResults(electionId)
+        .then((r) => !cancelled && setWkResults((m) => ({ ...m, [electionId]: r })))
+        .catch((e) => !cancelled && setError(String(e)));
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [showConstituencies, setId, electionId, wkBoundaries, wkResults]);
+
+  // Constituency view once its data has arrived; until then the Länder view stays on screen.
+  const wkBoundary = setId ? wkBoundaries[setId] : undefined;
+  const wkResult = electionId ? wkResults[electionId] : undefined;
+  const constituencyView = showConstituencies && !!wkBoundary && !!wkResult;
+  const boundaries =
+    data && election ? (constituencyView ? wkBoundary! : data.boundarySets[election.boundarySetId]) : null;
+  const results = data && election ? (constituencyView ? wkResult! : (data.results[election.id] ?? null)) : null;
 
   const metric: MapMetric = useMemo(
     () => (metricKind === "winner" ? { kind: "winner" } : { kind: "share", partyId: sharePartyId }),
@@ -128,12 +159,15 @@ export default function ElectionExplorer() {
           <label className={classes.switchRow}>
             <Switch.Root
               className={classes.switchRoot}
-              checked={showCounties}
-              onCheckedChange={setShowCounties}
+              checked={showConstituencies}
+              onCheckedChange={(on) => {
+                setShowConstituencies(on);
+                setSelected(null); // Länder and Wahlkreis ids differ
+              }}
             >
               <Switch.Thumb className={classes.switchThumb} />
             </Switch.Root>
-            <span>Counties</span>
+            <span>Constituencies</span>
           </label>
         </div>
 
@@ -155,14 +189,17 @@ export default function ElectionExplorer() {
               metric={metric}
               selectedRegionId={selected}
               onSelect={setSelected}
-              year={election.year}
-              showCounties={showCounties}
+              fine={constituencyView}
             />
           </div>
 
           <div>
             <div className={classes.panel}>
-              {!selected && <p className={classes.muted}>Click a state to see its results.</p>}
+              {!selected && (
+                <p className={classes.muted}>
+                  Click a {constituencyView ? "constituency" : "state"} to see its results.
+                </p>
+              )}
               {selected && (
                 <div className={classes.panelStack}>
                   <h4 className={classes.panelTitle}>{selectedFeature?.properties.name ?? selected}</h4>
@@ -189,9 +226,17 @@ export default function ElectionExplorer() {
           </div>
         </div>
 
-        {showCounties && (
+        {showConstituencies && !constituencyView && (
+          <p className={`${classes.muted} ${classes.xs}`} role="status">
+            Loading constituencies…
+          </p>
+        )}
+        {constituencyView && (
           <p className={`${classes.muted} ${classes.xs}`}>
-            County borders: © GeoBasis-DE / BKG (2025)
+            Constituency results: Die Bundeswahlleiterin. Borders: Die Bundeswahlleiterin (from 1998)
+            {election.year < 1998 &&
+              "; ZEIT ONLINE, CC BY-SA 4.0 (before 1998: digitised from maps, not official, positions may be off by up to a few kilometres)"}
+            .
           </p>
         )}
       </div>
