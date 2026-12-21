@@ -107,12 +107,13 @@
 
 .thumb {
     box-sizing: border-box;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border: 1px solid var(--page);
     background: var(--primary);
     z-index: 2;
     transition: inset-inline-start 180ms var(--ease-out);
+    border-radius:90rem;
 }
 
 .thumb:has(:focus-visible) {

@@ -1,0 +1,118 @@
+diff --git a/app/app/components/ElectionExplorer.module.css b/app/app/components/ElectionExplorer.module.css
+index 69cba3f..227909a 100644
+--- a/app/app/components/ElectionExplorer.module.css
++++ b/app/app/components/ElectionExplorer.module.css
+@@ -74,11 +74,11 @@
+ }
+ 
+ .gain {
+-    color: #2ec4b6;
++    color: var(--ink);
+ }
+ 
+ .loss {
+-    color: #ff7a45;
++    color: var(--muted);
+ }
+ 
+ .legend {
+@@ -91,7 +91,6 @@
+ 
+ .legendBar {
+     height: 0.5rem;
+-    background: linear-gradient(to right, #ff7a45, var(--surface), #2ec4b6);
+ }
+ 
+ .legendLabels {
+diff --git a/app/app/components/ElectionExplorer.tsx b/app/app/components/ElectionExplorer.tsx
+index 05d5254..5a9ce5c 100644
+--- a/app/app/components/ElectionExplorer.tsx
++++ b/app/app/components/ElectionExplorer.tsx
+@@ -8,7 +8,7 @@ import ElectionMap from "./ElectionMap";
+ import ElectionSlider from "@/app/components/slider";
+ import { loadAll, loadBoundarySet, loadConstituencyResults, type LoadedData } from "../election-map/lib/data";
+ import { regionFeatures } from "../election-map/lib/geo";
+-import { CHANGE_SCALE_MAX, changeInPoints, formatChange, sharesOf } from "../election-map/lib/colors";
++import { CHANGE_SCALE_MAX, changeFill, changeInPoints, formatChange, sharesOf } from "../election-map/lib/colors";
+ import type { ElectionResults, MapMetric, PreviousResults, RegionId } from "../election-map/types";
+ import type { Topology } from "topojson-specification";
+ import classes from "./ElectionExplorer.module.css";
+@@ -199,17 +199,27 @@ export default function ElectionExplorer() {
+           <div>
+             {metricKind === "change" && (
+               <div className={classes.legend}>
+-                <div className={classes.legendBar} aria-hidden="true" />
++                <div
++                  className={classes.legendBar}
++                  aria-hidden="true"
++                  style={
++                    metricParty
++                      ? {
++                          background: `linear-gradient(to right in oklab, ${changeFill(-CHANGE_SCALE_MAX, metricParty.color)}, ${changeFill(0, metricParty.color)} 50%, ${changeFill(CHANGE_SCALE_MAX, metricParty.color)})`,
++                        }
++                      : undefined
++                  }
++                />
+                 <div className={classes.legendLabels}>
+                   <span>−{CHANGE_SCALE_MAX} pts or more</span>
+-                  <span>0</span>
++                  <span>no change</span>
+                   <span>+{CHANGE_SCALE_MAX} pts or more</span>
+                 </div>
+                 <p className={`${classes.muted} ${classes.xs}`} role="status">
+                   {metricParty?.abbreviation ?? sharePartyId}, change in vote share
+                   {previous ? ` vs. ${previous.year}` : ""}.{" "}
+                   {!previous && "No earlier election to compare with in this view. "}
+-                  Gray: no comparison possible (region or party did not exist in the previous election).
++                  Dark gray: no comparison possible (region or party did not exist in the previous election).
+                 </p>
+               </div>
+             )}
+diff --git a/app/app/election-map/lib/colors.ts b/app/app/election-map/lib/colors.ts
+index d5a2f3c..e8343c0 100644
+--- a/app/app/election-map/lib/colors.ts
++++ b/app/app/election-map/lib/colors.ts
+@@ -27,8 +27,10 @@ export function winnerId(r: RegionResult, partiesById: Map<PartyId, Party>): Par
+ 
+ /** Percentage-point change at which the "change" colors reach full strength. The legend uses the same value. */
+ export const CHANGE_SCALE_MAX = 12;
+-const GAIN = "#2ec4b6";
+-const LOSS = "#ff7a45";
++/** Chroma kept at "no change", relative to the party color. */
++const CENTER_CHROMA = 0.7;
++/** Share of the center chroma that is drained at the full-scale loss. */
++const LOSS_DESATURATION = 0.9;
+ 
+ /** Votes of a party in a result, including its predecessors (PDS -> Linke) so the series stays continuous. */
+ function votesWithPredecessors(
+@@ -66,10 +68,17 @@ export function changeInPoints(
+   return (now - before) * 100;
+ }
+ 
+-export function changeFill(delta: number | null): string {
++/**
++ * Party-colored change scale, driven by saturation (OKLCH chroma) at constant lightness and hue:
++ * no change = the party color slightly softened, losses drain the color towards gray, gains build it up
++ * to the full party color. The softened center leaves headroom for gains: strong party colors are
++ * already at the edge of the screen gamut and could not get any more saturated.
++ */
++export function changeFill(delta: number | null, partyColor: string): string {
+   if (delta === null) return NO_DATA;
+-  const pct = Math.round(Math.min(Math.abs(delta) / CHANGE_SCALE_MAX, 1) * 100);
+-  return `color-mix(in srgb, ${delta >= 0 ? GAIN : LOSS} ${pct}%, ${EMPTY})`;
++  const t = Math.min(Math.abs(delta) / CHANGE_SCALE_MAX, 1);
++  const chroma = delta < 0 ? CENTER_CHROMA * (1 - LOSS_DESATURATION * t) : CENTER_CHROMA + (1.1 - CENTER_CHROMA) * t;
++  return `oklch(from ${partyColor} l calc(c * ${chroma.toFixed(3)}) h)`;
+ }
+ 
+ export function formatChange(delta: number): string {
+@@ -86,7 +95,8 @@ export function regionFill(
+ ): string {
+   if (!r) return NO_DATA;
+   if (metric.kind === "change") {
+-    return changeFill(changeInPoints(r, prev, metric.partyId, partiesById, previousYear));
++    const color = partiesById.get(metric.partyId)?.color;
++    return color ? changeFill(changeInPoints(r, prev, metric.partyId, partiesById, previousYear), color) : NO_DATA;
+   }
+   if (metric.kind === "winner") {
+     const w = winnerId(r, partiesById);

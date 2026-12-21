@@ -195,13 +195,22 @@
 }
 
 .switchRoot {
+    --switch-w: 2.5rem;
+       --switch-h: 1.45rem;
+       --switch-border: 1px;
+       --switch-pad: 2px;
+       --thumb-size: calc(var(--switch-h) - 2 * (var(--switch-border) + var(--switch-pad)));
+       --travel: calc(var(--switch-w) - 2 * (var(--switch-border) + var(--switch-pad)) - var(--thumb-size));
+
     position: relative;
     display: inline-flex;
     align-items: center;
-    width: 2.25rem;
-    height: 1.25rem;
-    padding: 2px;
-    border: 1px solid var(--line);
+    box-sizing: border-box;
+    width: var(--switch-w);
+    height: var(--switch-h);
+    padding: var(--switch-pad);
+    border: var(--switch-border) solid var(--line);
+    border-radius: calc(var(--switch-h) / 2);
     background: var(--control);
     cursor: pointer;
     transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
@@ -215,8 +224,9 @@
 
 .switchThumb {
     display: block;
-    width: 0.875rem;
-    height: 0.875rem;
+    width: var(--thumb-size);             
+    height: var(--thumb-size);
+    border-radius: 50%; 
     background: var(--muted);
     transition: transform 140ms var(--ease-out), background-color 140ms var(--ease-out);
 }
