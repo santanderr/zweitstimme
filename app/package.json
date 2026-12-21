@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy": "next build && wrangler deploy",
+    "preview:cf": "next build && wrangler dev"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -31,7 +33,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "postcss": "^8.5.33",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.176.0"
   },
   "packageManager": "pnpm@12.16.1"
 }

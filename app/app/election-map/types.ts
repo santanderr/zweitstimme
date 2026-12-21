@@ -12,7 +12,8 @@ export type LocalizedText = Record<Locale, string>;
  */
 export type RegionId = string;
 export type PartyId = string;
-export type BoundarySetId = "west-1949" | "west-1957" | "germany-1990";
+/** Länder sets, plus one "wk-<year>" Wahlkreis set per constituency division (see pipeline/build-wahlkreise.py). */
+export type BoundarySetId = "west-1949" | "west-1957" | "germany-1990" | `wk-${number}`;
 
 // v1 covers Bundestag elections only. Widen this later (Landtag, Europa).
 export type ElectionType = "bundestag";
@@ -37,7 +38,8 @@ export interface Election {
     type: ElectionType;
     year: number;
     date: string; // ISO, "1972-11-19"
-    boundarySetId: BoundarySetId;
+    boundarySetId: BoundarySetId; // Länder level
+    constituencySetId?: BoundarySetId; // Wahlkreis level ("wk-<year>"), loaded on demand
     singleVote: boolean; // true for 1949: one vote, stored as the party vote
     source: SourceRef;
 }
@@ -65,16 +67,32 @@ export interface RegionResult {
     votes: Record<PartyId, number>; // absolute votes, shares are computed client-side
 }
 
+/** What the "Change" view needs from the previous election: shares only, so no turnout. */
+export type PreviousRegionResult = Pick<RegionResult, "regionId" | "valid" | "votes">;
+
+export interface PreviousResults {
+    year: number; // year of the previous election
+    /**
+     * "same-division": the previous election used the same regions.
+     * "vorperiode": the Bundeswahlleiterin recomputed the previous result for this election's Wahlkreise.
+     */
+    basis: "same-division" | "vorperiode";
+    results: PreviousRegionResult[];
+}
+
 export interface ElectionResults {
     electionId: string;
     voteType: VoteType; // default: "second"
     results: RegionResult[]; // only regions that have data
+    /** Wahlkreis files only; the Länder view derives this from the preceding election. */
+    previous?: PreviousResults;
 }
 
 // --- Derived helpers (client side) ---
 
 export type MapMetric =
     | { kind: "winner" }
-    | { kind: "share"; partyId: PartyId };
+    | { kind: "share"; partyId: PartyId }
+    | { kind: "change"; partyId: PartyId }; // gain/loss in percentage points vs the previous election
 
 export type RegionStatus = "data" | "no-data";

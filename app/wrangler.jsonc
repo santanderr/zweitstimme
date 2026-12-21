@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers static assets: the site is the static export in ./out (see next.config.ts).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "de-wahlen",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

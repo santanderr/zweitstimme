@@ -28,6 +28,10 @@ export const loadBoundarySet = (id: BoundarySetId) =>
 export const loadResults = (electionId: string) =>
   getJson<ElectionResults>(`/data/results/${electionId}.json`);
 
+/** Wahlkreis level: boundaries (~170 KB each) and results (~100 KB each) are loaded when the user switches to it. */
+export const loadConstituencyResults = (electionId: string) =>
+  getJson<ElectionResults>(`/data/results-wk/${electionId}.json`);
+
 export interface LoadedData {
   elections: Election[];
   parties: Party[];
