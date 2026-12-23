@@ -127,7 +127,7 @@
 
 .bar {
     height: 100%;
-    /* The hairline keeps the near-black Union bar visible on the dark page and pale bars on the light one. */
+    /* The hairline keeps pale bars such as the FDP visible. */
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
     transition: width 260ms var(--ease-out);
 }

@@ -25,7 +25,9 @@
     padding: var(--space-3) var(--gutter);
     min-height: 3.5rem;
     box-sizing: border-box;
-}.brand {
+}
+
+.brand {
     display: flex;
     align-items: center;
 }
@@ -40,17 +42,7 @@
     width: auto;
 }
 
-.logoLight {
-    display: none;
-}
-
-:global([data-theme='light']) .logoDark {
-    display: none;
-}
-
-:global([data-theme='light']) .logoLight {
-    display: block;
-}.link {
+.link {
     display: inline-block;
     color: var(--muted);
     font-size: var(--type-md);
@@ -58,12 +50,15 @@
     transition:
         color 160ms var(--ease-out),
         transform 160ms var(--ease-out);
-}@media (hover: hover) and (pointer: fine) {
+}
+
+@media (hover: hover) and (pointer: fine) {
     .link:hover {
         color: var(--ink);
         text-decoration: underline;
         text-underline-offset: 6px;
-    }}
+    }
+}
 
 .link:active {
     transform: scale(0.97);
