@@ -2,8 +2,8 @@ import type { MapMetric, PartyId, Party, PreviousRegionResult, RegionResult } fr
 
 const NO_DATA = "var(--track)";
 const EMPTY = "var(--surface)";
-/** Vote share that maps to the full party color in "share" mode. Add a legend before changing it. */
-const SHARE_SCALE_MAX = 0.6;
+/** Vote share that maps to the full party color in "share" mode. The legend uses the same value. */
+export const SHARE_SCALE_MAX = 0.6;
 
 export function sharesOf(r: RegionResult): Record<PartyId, number> {
   const out: Record<PartyId, number> = {};
@@ -118,7 +118,10 @@ export function regionFill(
   }
   const party = partiesById.get(metric.partyId);
   if (!party || r.valid <= 0) return NO_DATA;
-  const share = (r.votes[metric.partyId] ?? 0) / r.valid;
+  return shareFill((r.votes[metric.partyId] ?? 0) / r.valid, party.color);
+}
+
+export function shareFill(share: number, partyColor: string): string {
   const pct = Math.round(Math.min(share / SHARE_SCALE_MAX, 1) * 100);
-  return `color-mix(in srgb, ${party.color} ${pct}%, ${EMPTY})`;
+  return `color-mix(in srgb, ${partyColor} ${pct}%, ${EMPTY})`;
 }

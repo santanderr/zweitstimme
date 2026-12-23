@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import logoDark from "../assets/zweitstimme_logo_dark.svg";
-import logoLight from "../assets/zweitstimme_logo.svg";
+import logo from "../assets/zweitstimme_logo.svg";
 import classes from "./navbar.module.css";
 
 export function Navbar() {
@@ -12,18 +11,7 @@ export function Navbar() {
             <header className={classes.nav}>
                 <div className={classes.inner}>
                     <Link href="/" className={classes.brand} aria-label="Zweitstimme — home">
-                        <Image
-                            src={logoDark}
-                            alt="Zweitstimme"
-                            className={`${classes.logo} ${classes.logoDark}`}
-                            priority
-                        />
-                        <Image
-                            src={logoLight}
-                            alt=""
-                            aria-hidden
-                            className={`${classes.logo} ${classes.logoLight}`}
-                        />
+                        <Image src={logo} alt="Zweitstimme" className={classes.logo} priority />
                     </Link>
 
                     <nav aria-label="Main">

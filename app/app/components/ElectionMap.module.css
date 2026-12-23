@@ -1,3 +1,23 @@
+.frame {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.stage {
+    position: relative;
+    /* 512 x 600: the viewBox in ElectionMap.tsx */
+    width: min(100cqw, 100cqh * 512 / 600);
+    aspect-ratio: 512 / 600;
+}
+
+.map {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .region {
     stroke: var(--map-stroke);
     stroke-width: 1;
@@ -11,9 +31,18 @@
     stroke-linejoin: round;
 }
 
-.region[data-selected] {
-    stroke: var(--focus-ring);
+.selected {
+    fill: none;
+    stroke: var(--map-selected);
     stroke-width: 2.5;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* Lighter rim around the outline, so it stands out on dark and on pale regions. */
+.halo {
+    stroke: var(--map-selected-halo);
+    stroke-width: 5.5;
 }
 
 .region:focus-visible {

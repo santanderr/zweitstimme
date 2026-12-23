@@ -1,0 +1,227 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    box-sizing: border-box;
+}
+
+/* Same height with and without the back link, so nothing moves when a region is selected. */
+.top {
+    display: flex;
+    align-items: center;
+    height: 1.75rem;
+    font-size: var(--type-sm);
+    color: var(--muted);
+}
+
+.back,
+.info {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--type-sm);
+    cursor: pointer;
+    transition: color 140ms var(--ease-out);
+}
+
+.back:hover,
+.info:hover {
+    color: var(--ink);
+}
+
+.back:focus-visible,
+.info:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.title {
+    margin: 0;
+    font-size: var(--type-2xl);
+    line-height: 1.2;
+    font-weight: var(--weight-semibold);
+    text-wrap: balance;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-sm);
+    color: var(--muted);
+}
+
+.meta p {
+    margin: 0;
+}
+
+.empty {
+    max-width: 26rem;
+    margin: var(--space-6) 0;
+}
+
+.table {
+    width: 100%;
+    margin: var(--space-4) 0;
+    border-collapse: collapse;
+    font-size: var(--type-md);
+    font-variant-numeric: tabular-nums;
+}
+
+.table th {
+    font-weight: var(--weight-medium);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table thead th {
+    padding-bottom: var(--space-1);
+    font-size: var(--type-sm);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+}
+
+.table thead th:nth-child(n + 3),
+.share,
+.gain,
+.loss {
+    text-align: right;
+    white-space: nowrap;
+    padding-left: var(--space-4);
+}
+
+/* Fixed, so the bars keep their length whether or not there is an earlier election to compare with. */
+.table thead th:last-child {
+    min-width: 5rem;
+}
+
+.table tbody th,
+.table td {
+    padding-block: clamp(0.2rem, 0.8dvh, 0.55rem);
+}
+
+.barHead,
+.barCell {
+    width: 100%;
+    padding-left: var(--space-4);
+}
+
+.table thead .barHead {
+    padding-left: var(--space-4);
+}
+
+.barTrack {
+    position: relative;
+    height: 0.875rem;
+    background: var(--control);
+}
+
+.bar {
+    height: 100%;
+    /* The hairline keeps pale bars such as the FDP visible. */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+    transition: width 260ms var(--ease-out);
+}
+
+.marker {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    translate: -50% 0;
+    background: var(--ink);
+    /* page-coloured edge, so the marker also stands out on light party colors */
+    box-shadow: 0 0 0 1px var(--page);
+    transition: left 260ms var(--ease-out);
+}
+
+.markerKey {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.markerSample {
+    width: 2px;
+    height: 0.875rem;
+    background: var(--ink);
+}
+
+.share {
+    font-weight: var(--weight-medium);
+}
+
+.gain {
+    color: var(--ink);
+}
+
+.loss {
+    color: var(--muted);
+}
+
+.estimated {
+    padding: 0 0.35rem;
+    background: var(--info-bg);
+    color: var(--info-fg);
+}
+
+.info {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.positioner {
+    z-index: 200;
+}
+
+.popup {
+    max-width: min(28rem, calc(100vw - 2 * var(--gutter)));
+    box-sizing: border-box;
+    padding: var(--space-4);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--type-sm);
+}
+
+.popup p {
+    margin: 0;
+}
+
+.popup p + p {
+    margin-top: var(--space-2);
+}
+
+@media (max-width: 30em) {
+    .table thead th:nth-child(n + 3),
+    .share,
+    .gain,
+    .loss,
+    .barHead,
+    .barCell,
+    .table thead .barHead {
+        padding-left: var(--space-2);
+    }
+
+    .table thead th:last-child {
+        min-width: 3.75rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar,
+    .marker,
+    .back,
+    .info {
+        transition: none;
+    }
+}

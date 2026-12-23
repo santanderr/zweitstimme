@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-import { geoMercator, geoPath } from "d3-geo";
+import { useMemo, useRef, type MouseEvent } from "react";
+import { geoContains, geoMercator, geoPath } from "d3-geo";
 import type { Topology } from "topojson-specification";
 import type { ElectionResults, MapMetric, Party, PreviousResults, RegionId } from "../election-map/types";
-import { regionFeatures } from "../election-map/lib/geo";
+import { pointInside, regionFeatures, type LngLat, type RegionFeature } from "../election-map/lib/geo";
 import { changeInPoints, formatChange, regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
+import type { HistoryNote } from "../election-map/lib/history";
+import MapNote from "./MapNote";
 import classes from "./ElectionMap.module.css";
 
 
@@ -23,7 +25,9 @@ interface Props {
   parties: Party[];
   metric: MapMetric;
   selectedRegionId: RegionId | null;
-  onSelect: (id: RegionId | null) => void;
+  /** Reports the selected place, not a region id; null clears the selection. */
+  onSelect: (place: LngLat | null) => void;
+  notes?: HistoryNote[];
   /** constituency view: 250-330 regions, so draw hairline borders */
   fine?: boolean;
 }
@@ -37,10 +41,11 @@ export default function ElectionMap({
   metric,
   selectedRegionId,
   onSelect,
+  notes = [],
   fine = false,
 }: Props) {
   // Fit the projection to the background only, so the map does not jump between elections.
-  const { path, backgroundFeatures } = useMemo(() => {
+  const { path, projection, backgroundFeatures } = useMemo(() => {
     const bg = regionFeatures(background);
     const projection = geoMercator().fitExtent(
       [
@@ -49,7 +54,7 @@ export default function ElectionMap({
       ],
       bg,
     );
-    return { path: geoPath(projection), backgroundFeatures: bg.features };
+    return { path: geoPath(projection), projection, backgroundFeatures: bg.features };
   }, [background]);
 
   const regions = useMemo(() => regionFeatures(boundaries).features, [boundaries]);
@@ -63,6 +68,22 @@ export default function ElectionMap({
     () => new Map((previous?.results ?? []).map((r) => [r.regionId, r])),
     [previous],
   );
+
+  const svgRef = useRef<SVGSVGElement>(null);
+  const selectedFeature = regions.find((f) => f.properties.regionId === selectedRegionId);
+
+  function placeOf(e: MouseEvent): LngLat | null {
+    const matrix = svgRef.current?.getScreenCTM();
+    if (!matrix) return null;
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    return (projection.invert?.([x, y]) as LngLat | undefined) ?? null;
+  }
+
+  function selectRegion(f: RegionFeature, clicked: LngLat | null) {
+    if (f.properties.regionId === selectedRegionId) return onSelect(null);
+    // Clicks on the border stroke, and clicks fired by assistive tech, can lie outside the region.
+    onSelect(clicked && geoContains(f, clicked) ? clicked : pointInside(f));
+  }
 
   function describe(regionId: RegionId, name: string): string {
     const r = byRegion.get(regionId);
@@ -80,74 +101,99 @@ export default function ElectionMap({
   }
 
   return (
-    <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      width="100%"
-      style={{ display: "block", maxHeight: "80vh" }}
-      role="group"
-      className={fine ? classes.fine : undefined}
-      aria-label={fine ? "Map of German constituencies" : "Map of German states"}
-    >
-      <defs>
-        <pattern
-          id="no-data-hatch"
-          width="6"
-          height="6"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
+    // The stage has the exact shape of the viewBox, so notes can be placed in percent of the map.
+    <div className={classes.frame} onClick={() => onSelect(null)}>
+      <div className={classes.stage}>
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          role="group"
+          className={fine ? `${classes.map} ${classes.fine}` : classes.map}
+          aria-label={fine ? "Map of German constituencies" : "Map of German states"}
         >
-          <rect width="6" height="6" style={{ fill: "var(--hatch-bg)" }} />
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="6"
-            style={{ stroke: "var(--hatch-line)", strokeWidth: 1.5 }}
-          />
-        </pattern>
-      </defs>
-
-      {/* background: today's Germany, hatched = "no data" */}
-      <g aria-hidden="true">
-        {backgroundFeatures.map((f) => (
-          <path
-            key={f.properties.regionId}
-            d={path(f) ?? undefined}
-            style={{ fill: "url(#no-data-hatch)", stroke: "var(--line)", strokeWidth: 0.5 }}
-          />
-        ))}
-      </g>
-
-      {/* regions that exist in this election's boundary set */}
-      <g>
-        {regions.map((f) => {
-          const { regionId, name } = f.properties;
-          const selected = regionId === selectedRegionId;
-          const label = describe(regionId, name);
-          return (
-            <path
-              key={regionId}
-              d={path(f) ?? undefined}
-              className={classes.region}
-              role="button"
-              aria-label={label}
-              aria-pressed={selected}
-              tabIndex={0}
-              data-selected={selected || undefined}
-              onClick={() => onSelect(selected ? null : regionId)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect(selected ? null : regionId);
-                }
-              }}
-              style={{ fill: regionFill(byRegion.get(regionId), metric, partiesById, prevByRegion.get(regionId), previous?.year) }}
+          <defs>
+            <pattern
+              id="no-data-hatch"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
             >
-              <title>{label}</title>
-            </path>
-          );
+              <rect width="6" height="6" style={{ fill: "var(--hatch-bg)" }} />
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="6"
+                style={{ stroke: "var(--hatch-line)", strokeWidth: 1.5 }}
+              />
+            </pattern>
+          </defs>
+
+          {/* background: today's Germany, hatched = "no data" */}
+          <g
+            aria-hidden="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(placeOf(e));
+            }}
+          >
+            {backgroundFeatures.map((f) => (
+              <path
+                key={f.properties.regionId}
+                d={path(f) ?? undefined}
+                style={{ fill: "url(#no-data-hatch)", stroke: "var(--line)", strokeWidth: 0.5 }}
+              />
+            ))}
+          </g>
+
+          {/* regions that exist in this election's boundary set */}
+          <g>
+            {regions.map((f) => {
+              const { regionId, name } = f.properties;
+              const selected = regionId === selectedRegionId;
+              const label = describe(regionId, name);
+              return (
+                <path
+                  key={regionId}
+                  d={path(f) ?? undefined}
+                  className={classes.region}
+                  role="button"
+                  aria-label={label}
+                  aria-pressed={selected}
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    selectRegion(f, placeOf(e));
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      selectRegion(f, null);
+                    }
+                  }}
+                  style={{ fill: regionFill(byRegion.get(regionId), metric, partiesById, prevByRegion.get(regionId), previous?.year) }}
+                >
+                  <title>{label}</title>
+                </path>
+              );
+            })}
+          </g>
+
+          {/* drawn last, so neighbouring regions do not cover the outline */}
+          {selectedFeature && (
+            <g aria-hidden="true">
+              <path d={path(selectedFeature) ?? undefined} className={`${classes.selected} ${classes.halo}`} />
+              <path d={path(selectedFeature) ?? undefined} className={classes.selected} />
+            </g>
+          )}
+        </svg>
+        {notes.map((note) => {
+          if (!note.position) return null;
+          const [x, y] = projection(note.position) ?? [0, 0];
+          return <MapNote key={note.regionId} note={note} x={x / WIDTH} y={y / HEIGHT} />;
         })}
-      </g>
-    </svg>
+      </div>
+    </div>
   );
 }

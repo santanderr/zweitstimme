@@ -5,11 +5,13 @@
  * Import it in an index.css right after `@import 'tailwindcss';`
  * (keep the Switzer font import above both).
  *
- * Themes: dark is the default. Put data-theme="light" on any
- * element to switch everything inside it.
- *
- * Colour: green accents on neutral blacks and greys. No green-tinted
- * surfaces, no blue, no slate.
+ * One colour scheme, everything in one :root. Brand colours:
+ *   beige  page background
+ *   brown  text
+ *   blue   controls: toggles, slider, focus
+ *   coral  free accent. It is close to the SPD red, so never use it for data.
+ * Yellow (--info) marks hints: info tiles and the "estimated" label.
+ * Lines, controls and map greys are darker shades of the beige.
  * Party colours for the map live elsewhere (parties.json) and must
  * stay visually distinct from --primary.
  *
@@ -25,18 +27,12 @@
  *   step  6  3.815rem  61.04px   text-5xl
  */
 
-/* ---------- Primitives ---------- */
+/* ---------- Tokens ---------- */
 :root {
-    /* Brand: mint to forest green */
-    --green-50: #eefaf3;
-    --green-100: #d6f3e2;
-    --green-200: #aee7c8;
-    --green-300: #7ddaab;
-    --green-400: #45cf8b;
-    --green-500: #2fb874;
-    --green-600: #259a60;
-    --green-700: #1e7b4d;
-    --green-800: #175d3b;
+    --beige: #F7F2EB;
+    --coral: #F2765E;
+    --blue: #315B8C;
+    --brown: #413333;
 
     /* Type */
     --font-family: 'Switzer', ui-sans-serif, system-ui, sans-serif;
@@ -77,82 +73,35 @@
     --gap-loose: var(--space-6);   /* between cards and panels */
     --gutter: var(--space-6);      /* page edge padding */
     --section: var(--space-12);    /* between major page sections */
-}
 
-/* ---------- Dark theme (default) ---------- */
-:root,
-[data-theme='dark'] {
-    color-scheme: dark;
-
-    /* Surfaces */
-    --page: #000000;
-    --bar: #0a0a0a;
-    --surface: #141414;
-    --line: #2e2e2e;
-    --track: #262626;
-
-    /* Text */
-    --ink: #ededed;
-    --muted: #a1a1a1;
-
-    /* Primary (light accent, so text on it is dark) */
-    --primary: var(--green-600);
-    --primary-hover: var(--green-500);
-    --primary-fg: #0a0a0a;
-    --focus-ring: var(--green-50);
-
-    /* Controls */
-    --control: #1a1a1a;
-    --control-active: #262626;
-    --control-fg: #b8b8b8;
-
-    /* Semantic: subtle background, readable foreground, solid accent */
-    --info-bg: #3d3610;
-    --info-fg: #f6eeb8;
-    --info: #ebcf23; /* hints and explanations (e.g. Baden-Württemberg unified before 1952) */
-    --success-bg: #163a2a;
-    --success-fg: #c9ecd8;
-    --success: #4fae7b;
-    --warning-bg: #4a2c17;
-    --warning-fg: #f7dcc4;
-    --warning: #e08a3d;
-    --danger-bg: #4a1f1f;
-    --danger-fg: #f7d0cd;
-    --danger: #e0645c;
-
-    /* Map */
-    --map-stroke: #e8e8e8;
-    --hatch-bg: #ebebeb;
-    --hatch-line: #c6c6c6;
-    --cdu: #050505;
-    --cdu-bar: #a1a1a1;
-}
-
-/* ---------- Light theme ---------- */
-[data-theme='light'] {
+    /* ---------- Colour roles ---------- */
     color-scheme: light;
 
-    --page: #f5f5f5;
-    --bar: #ffffff;
-    --surface: #ffffff;
-    --line: #dedede;
-    --track: #d8d8d8;
+    /* Surfaces */
+    --page: var(--beige);
+    --bar: var(--beige);
+    --surface: #fffdf9;
+    --line: #d6cbbd;
+    --track: #e0d6c8;
 
-    --ink: #111111;
-    --muted: #5c5c5c;
+    /* Text */
+    --ink: var(--brown);
+    --muted: #6d5a57;
 
-    --primary: var(--green-700);
-    --primary-hover: var(--green-800);
-    --primary-fg: #ffffff;
-    --focus-ring: var(--green-600);
+    --primary: var(--blue);
+    --primary-hover: #264a74;
+    --primary-fg: var(--beige);
+    --focus-ring: var(--blue);
 
-    --control: #ebebeb;
-    --control-active: #ffffff;
-    --control-fg: #404040;
+    /* Controls */
+    --control: #ece4d8;
+    --control-active: var(--surface);
+    --control-fg: var(--brown);
 
-    --info-bg: #fbf3c4;
-    --info-fg: #5a4d05;
-    --info: #b89b00;
+    /* Semantic: subtle background, readable foreground, solid accent */
+    --info: #F5D627; /* hints and explanations */
+    --info-bg: var(--info);
+    --info-fg: #2e2323;
     --success-bg: #ddf1e5;
     --success-fg: #174a30;
     --success: #2e8a5b;
@@ -163,11 +112,12 @@
     --danger-fg: #6b1a15;
     --danger: #c8372f;
 
-    --map-stroke: #ffffff;
-    --hatch-bg: #efefef;
-    --hatch-line: #cacaca;
-    --cdu: #2b2b2b;
-    --cdu-bar: #5c5c5c;
+    /* Map: the stroke has to show between near-black regions as well as between pale ones */
+    --map-stroke: #b9a896;
+    --map-selected: var(--brown);
+    --map-selected-halo: var(--beige);
+    --hatch-bg: #ebe3d7;
+    --hatch-line: #d0c4b4;
 }
 
 /* ---------- Tailwind tokens ---------- */

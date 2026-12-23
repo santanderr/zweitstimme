@@ -42,10 +42,11 @@ export interface LoadedData {
 
 /** Boundaries (25-41 KB each) and results (a few KB per election) are small, so load everything up front. */
 export async function loadAll(): Promise<LoadedData> {
-  const [elections, parties, w49, w57, g90] = await Promise.all([
+  const [elections, parties, w49, w53, w57, g90] = await Promise.all([
     loadElections(),
     loadParties(),
     loadBoundarySet("west-1949"),
+    loadBoundarySet("west-1953"),
     loadBoundarySet("west-1957"),
     loadBoundarySet("germany-1990"),
   ]);
@@ -53,7 +54,7 @@ export async function loadAll(): Promise<LoadedData> {
   return {
     elections,
     parties,
-    boundarySets: { "west-1949": w49, "west-1957": w57, "germany-1990": g90 },
+    boundarySets: { "west-1949": w49, "west-1953": w53, "west-1957": w57, "germany-1990": g90 },
     results: Object.fromEntries(resultList.map((r) => [r.electionId, r])),
   };
 }

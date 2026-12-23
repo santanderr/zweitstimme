@@ -1,0 +1,60 @@
+.note {
+    --tile: 1.625rem;
+
+    position: absolute;
+    top: calc(var(--y) - var(--tile) / 2);
+    left: calc(var(--x) - var(--tile) / 2);
+    display: flex;
+    align-items: flex-start;
+    background: var(--info);
+    color: var(--info-fg);
+}
+
+.note[data-open] {
+    z-index: 1;
+    /* up to a little past the right edge of the map */
+    width: min(19rem, 100% - var(--x) + 2.5rem);
+}
+
+.toggle {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: var(--tile);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.text {
+    padding: 0.25rem var(--space-3) var(--space-3) var(--space-1);
+    font-size: var(--type-sm);
+    line-height: 1.5;
+}
+
+.text h3,
+.text p {
+    margin: 0;
+}
+
+.text h3 {
+    font-size: var(--type-sm);
+    font-weight: var(--weight-semibold);
+}
+
+/* Phones: not enough room beside the icon, so the open note spans the map. */
+@media (max-width: 40em) {
+    .note[data-open] {
+        left: 0;
+        width: 100%;
+    }
+}
