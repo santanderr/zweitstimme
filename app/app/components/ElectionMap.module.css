@@ -1,3 +1,17 @@
+.frame {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+.stage {
+    position: relative;
+    /* 512 x 600: the viewBox in ElectionMap.tsx */
+    width: min(100cqw, 100cqh * 512 / 600);
+    aspect-ratio: 512 / 600;
+}
+
 .map {
     display: block;
     width: 100%;

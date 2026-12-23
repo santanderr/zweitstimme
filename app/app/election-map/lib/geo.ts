@@ -2,7 +2,7 @@ import { geoBounds, geoCentroid, geoContains, geoDistance } from "d3-geo";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import type { Feature, FeatureCollection, Geometry, Position } from "geojson";
-import type { RegionId } from "../types";
+import { landCode, type RegionId } from "../types";
 
 export interface RegionProps {
   regionId: RegionId;
@@ -29,7 +29,7 @@ const EARTH_RADIUS_KM = 6371;
 const SNAP_KM = 5;
 
 const landOf = (f: RegionFeature) =>
-  f.properties.landNr === undefined ? f.properties.regionId : String(f.properties.landNr).padStart(2, "0");
+  f.properties.landNr === undefined ? landCode(f.properties.regionId) : String(f.properties.landNr).padStart(2, "0");
 
 function vertices(geometry: Geometry): Position[] {
   if (geometry.type === "Polygon") return geometry.coordinates.flat();

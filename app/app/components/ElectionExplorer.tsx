@@ -5,13 +5,12 @@ import { Switch } from "@base-ui/react/switch";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import ElectionMap from "./ElectionMap";
-import MapNote from "./MapNote";
 import ResultPanel from "./ResultPanel";
 import ElectionSlider from "@/app/components/slider";
 import { loadAll, loadBoundarySet, loadConstituencyResults, type LoadedData } from "../election-map/lib/data";
 import { regionAt, regionFeatures, type LngLat } from "../election-map/lib/geo";
 import { historyNotes } from "../election-map/lib/history";
-import { nationalResult } from "../election-map/lib/national";
+import { nationalResult, onPresentStates } from "../election-map/lib/national";
 import { CHANGE_SCALE_MAX, SHARE_SCALE_MAX, changeBaseColor, changeFill, shareFill } from "../election-map/lib/colors";
 import type { ElectionResults, MapMetric, PreviousResults } from "../election-map/types";
 import type { Topology } from "topojson-specification";
@@ -143,13 +142,13 @@ export default function ElectionExplorer() {
 
   // Previous election on the current regions, for the "Change" view and the panel deltas.
   // Wahlkreise: shipped with the results (official recomputation or identical division).
-  // Länder: the region ids are stable across all Länder sets, so the preceding election is used as is.
+  // Länder: the region ids are stable, except that the three southwestern states of 1949 are added up for 1953.
   const previousElection = index > 0 ? data.elections[index - 1] : undefined;
   const previousLanderResults = previousElection ? data.results[previousElection.id] : undefined;
   const previous: PreviousResults | null = constituencyView
     ? (wkResult?.previous ?? null)
     : previousElection && previousLanderResults
-      ? { year: previousElection.year, basis: "same-division", results: previousLanderResults.results }
+      ? { year: previousElection.year, basis: "same-division", results: onPresentStates(previousLanderResults.results) }
       : null;
   const selectedPrevious = previous?.results.find((r) => r.regionId === selected);
   const metricParty = partiesById.get(sharePartyId);
@@ -171,6 +170,12 @@ export default function ElectionExplorer() {
       <p>Results: Die Bundeswahlleiterin, second votes{election.singleVote && " (1949: single vote)"}.</p>
       {election.boundarySetId !== "germany-1990" && (
         <p>Before 1990, Germany overall means West Germany without West Berlin, which did not vote in Bundestag elections.</p>
+      )}
+      {election.boundarySetId === "west-1949" && !constituencyView && (
+        <p>
+          Borders between Württemberg-Baden, Baden and Württemberg-Hohenzollern: derived from the 1949 constituencies
+          by ZEIT ONLINE, CC BY-SA 4.0. Not official.
+        </p>
       )}
       {unification && <p>Germany overall is compared with the {previousElection?.year} result of West Germany.</p>}
       {constituencyView && (
@@ -255,54 +260,51 @@ export default function ElectionExplorer() {
       </div>
 
       <div className={classes.map}>
-        <div className={classes.corner}>
-          {metricKind !== "winner" && metricParty && (
-            <div className={classes.legend}>
-              <p className={classes.legendTitle}>
-                {metricParty.abbreviation}
-                {metricKind === "change" && previous ? ` vs. ${previous.year}` : ""}
-              </p>
-              {metricKind === "change" && !previous ? (
-                <p className={classes.muted}>No earlier result to compare with</p>
-              ) : (
-                <>
-                  <div className={classes.legendScale}>
-                    <div
-                      className={classes.legendBar}
-                      aria-hidden="true"
-                      style={{
-                        background:
-                          metricKind === "change"
-                            ? `linear-gradient(to top in oklab, ${changeFill(-CHANGE_SCALE_MAX, changeBaseColor(metricParty))}, ${changeBaseColor(metricParty)} 50%, ${changeFill(CHANGE_SCALE_MAX, changeBaseColor(metricParty))})`
-                            : `linear-gradient(to top, ${shareFill(0, metricParty.color)}, ${shareFill(SHARE_SCALE_MAX, metricParty.color)})`,
-                      }}
-                    />
-                    <div className={classes.legendLabels}>
-                      {metricKind === "change" ? (
-                        <>
-                          <span>+{CHANGE_SCALE_MAX} pts</span>
-                          <span>±0</span>
-                          <span>−{CHANGE_SCALE_MAX} pts</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>{SHARE_SCALE_MAX * 100}%+</span>
-                          <span>0%</span>
-                        </>
-                      )}
-                    </div>
+        {metricKind !== "winner" && metricParty && (
+          <div className={classes.legend}>
+            <p className={classes.legendTitle}>
+              {metricParty.abbreviation}
+              {metricKind === "change" && previous ? ` vs. ${previous.year}` : ""}
+            </p>
+            {metricKind === "change" && !previous ? (
+              <p className={classes.muted}>No earlier result to compare with</p>
+            ) : (
+              <>
+                <div className={classes.legendScale}>
+                  <div
+                    className={classes.legendBar}
+                    aria-hidden="true"
+                    style={{
+                      background:
+                        metricKind === "change"
+                          ? `linear-gradient(to top in oklab, ${changeFill(-CHANGE_SCALE_MAX, changeBaseColor(metricParty))}, ${changeBaseColor(metricParty)} 50%, ${changeFill(CHANGE_SCALE_MAX, changeBaseColor(metricParty))})`
+                          : `linear-gradient(to top, ${shareFill(0, metricParty.color)}, ${shareFill(SHARE_SCALE_MAX, metricParty.color)})`,
+                    }}
+                  />
+                  <div className={classes.legendLabels}>
+                    {metricKind === "change" ? (
+                      <>
+                        <span>+{CHANGE_SCALE_MAX} pts</span>
+                        <span>±0</span>
+                        <span>−{CHANGE_SCALE_MAX} pts</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{SHARE_SCALE_MAX * 100}%+</span>
+                        <span>0%</span>
+                      </>
+                    )}
                   </div>
-                  {metricKind === "change" && (
-                    <p className={classes.legendEmpty}>
-                      <span className={classes.legendSwatch} aria-hidden /> No comparison
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-          <MapNote notes={mapNotes} />
-        </div>
+                </div>
+                {metricKind === "change" && (
+                  <p className={classes.legendEmpty}>
+                    <span className={classes.legendSwatch} aria-hidden /> No comparison
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        )}
         <ElectionMap
           background={data.boundarySets["germany-1990"]}
           boundaries={boundaries}
@@ -312,6 +314,7 @@ export default function ElectionExplorer() {
           metric={metric}
           selectedRegionId={selected}
           onSelect={setPlace}
+          notes={mapNotes}
           fine={constituencyView}
         />
       </div>

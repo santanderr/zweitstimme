@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Derive the three boundary sets (west-1949, west-1957, germany-1990) from one
+Derive the three boundary sets (west-1953, west-1957, germany-1990) from one
 GeoJSON file of today's 16 German states, and export simplified TopoJSON.
 
 Usage:
@@ -22,9 +22,9 @@ CODES = {
     "Mecklenburg-Vorpommern": "13", "Sachsen": "14", "Sachsen-Anhalt": "15",
     "Thüringen": "16",
 }
-# Assumption A-1: 1949/1953 use today's Länder (Baden-Württemberg combined).
+# 1949, with three states in the southwest, is derived from west-1953 by build-southwest-1949.py.
 SETS = {
-    "west-1949": [f"{i:02d}" for i in range(1, 10)],   # no Saarland, no Berlin, no East
+    "west-1953": [f"{i:02d}" for i in range(1, 10)],   # no Saarland, no Berlin, no East
     "west-1957": [f"{i:02d}" for i in range(1, 11)],   # + Saarland
     "germany-1990": [f"{i:02d}" for i in range(1, 17)],
 }
