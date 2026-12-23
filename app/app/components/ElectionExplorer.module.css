@@ -1,51 +1,86 @@
 .container {
     max-width: var(--container-size-xl, 82.5rem);
     margin-inline: auto;
-    padding: var(--space-4) var(--gutter);
+    padding: var(--space-8) var(--gutter);
 }
 
-.stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
+/* One screen, no page scroll: the map takes whatever height the controls and the slider leave. */
+.screen {
+    display: grid;
+    grid-template:
+        "controls controls" auto
+        "map      panel" minmax(0, 1fr)
+        "slider   slider" auto
+        / minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-3) var(--space-12);
+    box-sizing: border-box;
+    height: calc(100dvh - 3.5rem); /* 3.5rem: navbar */
+    min-height: 30rem;
+    max-width: var(--container-size-xl, 82.5rem);
+    margin-inline: auto;
+    padding: var(--space-3) var(--gutter);
 }
 
 .controls {
+    grid-area: controls;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+    min-height: 2.25rem;
+    font-size: var(--type-sm);
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: var(--space-4);
+.map {
+    grid-area: map;
+    position: relative;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
 }
 
-@media (max-width: 62em) {
-    .grid {
-        grid-template-columns: 1fr;
-    }
+.map > svg {
+    flex: 1 1 0;
+    min-height: 0;
 }
 
 .panel {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    padding: var(--space-4);
+    grid-area: panel;
+    min-height: 0;
+    overflow-y: auto;
+    /* room for focus outlines, which the scroll container would clip */
+    padding: 4px;
+    margin: -4px;
 }
 
-.panelStack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+.slider {
+    grid-area: slider;
+    min-width: 0;
 }
 
-.panelTitle {
-    margin: 0;
-    font-size: var(--type-xl);
-    line-height: 1.3;
-    font-weight: var(--weight-semibold);
+/* Phones and small tablets: map, slider and numbers below each other, normal page scroll. */
+@media (max-width: 56em) {
+    .screen {
+        grid-template:
+            "controls" auto
+            "map" auto
+            "slider" auto
+            "panel" auto
+            / minmax(0, 1fr);
+        height: auto;
+        min-height: 0;
+        gap: var(--space-4);
+    }
+
+    .map > svg {
+        flex: none;
+        height: min(68dvh, 105vw);
+    }
+
+    .panel {
+        overflow: visible;
+    }
 }
 
 .muted {
@@ -53,51 +88,69 @@
     color: var(--muted);
 }
 
-.small {
-    font-size: var(--type-sm);
-}
-
-.xs {
-    font-size: var(--type-xs);
-}
-
-.row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-    font-size: var(--type-sm);
-}
-
-.row p {
-    margin: 0;
-}
-
-.gain {
-    color: var(--ink);
-}
-
-.loss {
-    color: var(--muted);
-}
-
+/* Sits in the empty corner north-west of the map. */
 .legend {
+    position: absolute;
+    top: 0;
+    left: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    max-width: 22rem;
-    margin-bottom: var(--space-3);
+    max-width: 6rem;
+    font-size: var(--type-sm);
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.legendTitle,
+.legendEmpty {
+    margin: 0;
+}
+
+.legendScale {
+    display: flex;
+    gap: var(--space-2);
+    height: clamp(4rem, 12dvh, 6.5rem);
 }
 
 .legendBar {
-    height: 0.5rem;
+    width: 0.5rem;
 }
 
 .legendLabels {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
-    font-size: var(--type-xs);
     color: var(--muted);
+}
+
+.legendEmpty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted);
+}
+
+.legendSwatch {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--track);
+}
+
+/* No free corner once the map fills its column: one row above the map. */
+@media (max-width: 72em) {
+    .legend {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-4);
+        max-width: none;
+    }
+
+    .legendScale {
+        height: 3.25rem;
+    }
 }
 
 .alert {

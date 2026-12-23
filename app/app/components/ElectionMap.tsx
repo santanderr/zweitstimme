@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
-import { geoMercator, geoPath } from "d3-geo";
+import { useMemo, useRef, type MouseEvent } from "react";
+import { geoContains, geoMercator, geoPath } from "d3-geo";
 import type { Topology } from "topojson-specification";
 import type { ElectionResults, MapMetric, Party, PreviousResults, RegionId } from "../election-map/types";
-import { regionFeatures } from "../election-map/lib/geo";
+import { pointInside, regionFeatures, type LngLat, type RegionFeature } from "../election-map/lib/geo";
 import { changeInPoints, formatChange, regionFill, sharesOf, winnerId } from "../election-map/lib/colors";
 import classes from "./ElectionMap.module.css";
 
@@ -23,7 +23,8 @@ interface Props {
   parties: Party[];
   metric: MapMetric;
   selectedRegionId: RegionId | null;
-  onSelect: (id: RegionId | null) => void;
+  /** Reports the selected place, not a region id; null clears the selection. */
+  onSelect: (place: LngLat | null) => void;
   /** constituency view: 250-330 regions, so draw hairline borders */
   fine?: boolean;
 }
@@ -40,7 +41,7 @@ export default function ElectionMap({
   fine = false,
 }: Props) {
   // Fit the projection to the background only, so the map does not jump between elections.
-  const { path, backgroundFeatures } = useMemo(() => {
+  const { path, projection, backgroundFeatures } = useMemo(() => {
     const bg = regionFeatures(background);
     const projection = geoMercator().fitExtent(
       [
@@ -49,7 +50,7 @@ export default function ElectionMap({
       ],
       bg,
     );
-    return { path: geoPath(projection), backgroundFeatures: bg.features };
+    return { path: geoPath(projection), projection, backgroundFeatures: bg.features };
   }, [background]);
 
   const regions = useMemo(() => regionFeatures(boundaries).features, [boundaries]);
@@ -63,6 +64,22 @@ export default function ElectionMap({
     () => new Map((previous?.results ?? []).map((r) => [r.regionId, r])),
     [previous],
   );
+
+  const svgRef = useRef<SVGSVGElement>(null);
+  const selectedFeature = regions.find((f) => f.properties.regionId === selectedRegionId);
+
+  function placeOf(e: MouseEvent): LngLat | null {
+    const matrix = svgRef.current?.getScreenCTM();
+    if (!matrix) return null;
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+    return (projection.invert?.([x, y]) as LngLat | undefined) ?? null;
+  }
+
+  function selectRegion(f: RegionFeature, clicked: LngLat | null) {
+    if (f.properties.regionId === selectedRegionId) return onSelect(null);
+    // Clicks on the border stroke, and clicks fired by assistive tech, can lie outside the region.
+    onSelect(clicked && geoContains(f, clicked) ? clicked : pointInside(f));
+  }
 
   function describe(regionId: RegionId, name: string): string {
     const r = byRegion.get(regionId);
@@ -81,11 +98,11 @@ export default function ElectionMap({
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      width="100%"
-      style={{ display: "block", maxHeight: "80vh" }}
       role="group"
-      className={fine ? classes.fine : undefined}
+      className={fine ? `${classes.map} ${classes.fine}` : classes.map}
+      onClick={() => onSelect(null)}
       aria-label={fine ? "Map of German constituencies" : "Map of German states"}
     >
       <defs>
@@ -108,7 +125,13 @@ export default function ElectionMap({
       </defs>
 
       {/* background: today's Germany, hatched = "no data" */}
-      <g aria-hidden="true">
+      <g
+        aria-hidden="true"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(placeOf(e));
+        }}
+      >
         {backgroundFeatures.map((f) => (
           <path
             key={f.properties.regionId}
@@ -133,12 +156,14 @@ export default function ElectionMap({
               aria-label={label}
               aria-pressed={selected}
               tabIndex={0}
-              data-selected={selected || undefined}
-              onClick={() => onSelect(selected ? null : regionId)}
+              onClick={(e) => {
+                e.stopPropagation();
+                selectRegion(f, placeOf(e));
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  onSelect(selected ? null : regionId);
+                  selectRegion(f, null);
                 }
               }}
               style={{ fill: regionFill(byRegion.get(regionId), metric, partiesById, prevByRegion.get(regionId), previous?.year) }}
@@ -148,6 +173,11 @@ export default function ElectionMap({
           );
         })}
       </g>
+
+      {/* drawn last, so neighbouring regions do not cover the outline */}
+      {selectedFeature && (
+        <path d={path(selectedFeature) ?? undefined} className={classes.selected} aria-hidden="true" />
+      )}
     </svg>
   );
 }
