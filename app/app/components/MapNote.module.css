@@ -7,7 +7,7 @@
     display: flex;
     align-items: flex-start;
     background: var(--info);
-    color: #0a0a0a; /* dark on yellow in both themes */
+    color: #2e2323; /* a shade darker than --brown: small text on coral or yellow */
 }
 
 .note[data-open] {

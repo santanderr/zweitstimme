@@ -182,7 +182,10 @@ export default function ElectionMap({
 
           {/* drawn last, so neighbouring regions do not cover the outline */}
           {selectedFeature && (
-            <path d={path(selectedFeature) ?? undefined} className={classes.selected} aria-hidden="true" />
+            <g aria-hidden="true">
+              <path d={path(selectedFeature) ?? undefined} className={`${classes.selected} ${classes.halo}`} />
+              <path d={path(selectedFeature) ?? undefined} className={classes.selected} />
+            </g>
           )}
         </svg>
         {notes.map((note) => {

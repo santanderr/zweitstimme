@@ -5,11 +5,16 @@
  * Import it in an index.css right after `@import 'tailwindcss';`
  * (keep the Switzer font import above both).
  *
- * Themes: dark is the default. Put data-theme="light" on any
+ * Themes: light (beige) is the default. Put data-theme="dark" on any
  * element to switch everything inside it.
  *
- * Colour: green accents on neutral blacks and greys. No green-tinted
- * surfaces, no blue, no slate.
+ * Colour (light): four brand colours, everything else is mixed from them.
+ *   beige  page background
+ *   brown  text and lines
+ *   blue   controls: toggles, slider, links, focus
+ *   coral  hints only: info tiles and the "estimated" label. It is close to
+ *          the SPD red, so never use it for data.
+ * Dark still has the earlier look, green accents on black.
  * Party colours for the map live elsewhere (parties.json) and must
  * stay visually distinct from --primary.
  *
@@ -27,7 +32,12 @@
 
 /* ---------- Primitives ---------- */
 :root {
-    /* Brand: mint to forest green */
+    --beige: #F5EBDD;
+    --coral: #F2765E;
+    --blue: #315B8C;
+    --brown: #413333;
+
+    /* Dark theme accents: mint to forest green */
     --green-50: #eefaf3;
     --green-100: #d6f3e2;
     --green-200: #aee7c8;
@@ -79,8 +89,57 @@
     --section: var(--space-12);    /* between major page sections */
 }
 
-/* ---------- Dark theme (default) ---------- */
+/* ---------- Light theme (default) ---------- */
 :root,
+[data-theme='light'] {
+    color-scheme: light;
+
+    /* Surfaces */
+    --page: var(--beige);
+    --bar: var(--beige);
+    --surface: #fdf8f0;
+    --line: #d5c5b3;
+    --track: #dfd1c0;
+
+    /* Text */
+    --ink: var(--brown);
+    --muted: #6d5a57;
+
+    --primary: var(--blue);
+    --primary-hover: #264a74;
+    --primary-fg: var(--beige);
+    --focus-ring: var(--blue);
+
+    /* Controls */
+    --control: #ebdfce;
+    --control-active: var(--surface);
+    --control-fg: var(--brown);
+
+    /* Semantic: subtle background, readable foreground, solid accent */
+    --info-bg: #fad3c5;
+    --info-fg: var(--brown);
+    --info: var(--coral); /* hints and explanations; text on it: #2e2323 */
+    --success-bg: #ddf1e5;
+    --success-fg: #174a30;
+    --success: #2e8a5b;
+    --warning-bg: #fde5cf;
+    --warning-fg: #5c3107;
+    --warning: #c06a14;
+    --danger-bg: #fbe1df;
+    --danger-fg: #6b1a15;
+    --danger: #c8372f;
+
+    /* Map: the stroke has to show between near-black regions as well as between pale ones */
+    --map-stroke: #b9a896;
+    --map-selected: var(--brown);
+    --map-selected-halo: var(--beige);
+    --hatch-bg: #eadecd;
+    --hatch-line: #cfbfac;
+    --cdu: #2b2b2b;
+    --cdu-bar: #5c5c5c;
+}
+
+/* ---------- Dark theme ---------- */
 [data-theme='dark'] {
     color-scheme: dark;
 
@@ -122,52 +181,12 @@
 
     /* Map */
     --map-stroke: #e8e8e8;
+    --map-selected: var(--focus-ring);
+    --map-selected-halo: transparent;
     --hatch-bg: #ebebeb;
     --hatch-line: #c6c6c6;
     --cdu: #050505;
     --cdu-bar: #a1a1a1;
-}
-
-/* ---------- Light theme ---------- */
-[data-theme='light'] {
-    color-scheme: light;
-
-    --page: #f5f5f5;
-    --bar: #ffffff;
-    --surface: #ffffff;
-    --line: #dedede;
-    --track: #d8d8d8;
-
-    --ink: #111111;
-    --muted: #5c5c5c;
-
-    --primary: var(--green-700);
-    --primary-hover: var(--green-800);
-    --primary-fg: #ffffff;
-    --focus-ring: var(--green-600);
-
-    --control: #ebebeb;
-    --control-active: #ffffff;
-    --control-fg: #404040;
-
-    --info-bg: #fbf3c4;
-    --info-fg: #5a4d05;
-    --info: #b89b00;
-    --success-bg: #ddf1e5;
-    --success-fg: #174a30;
-    --success: #2e8a5b;
-    --warning-bg: #fde5cf;
-    --warning-fg: #5c3107;
-    --warning: #c06a14;
-    --danger-bg: #fbe1df;
-    --danger-fg: #6b1a15;
-    --danger: #c8372f;
-
-    --map-stroke: #ffffff;
-    --hatch-bg: #efefef;
-    --hatch-line: #cacaca;
-    --cdu: #2b2b2b;
-    --cdu-bar: #5c5c5c;
 }
 
 /* ---------- Tailwind tokens ---------- */

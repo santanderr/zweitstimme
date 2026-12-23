@@ -12,7 +12,7 @@ interface Props {
   y: number;
 }
 
-/** Yellow tile on the map. Opens in place: the icon stays under the pointer, the text unfolds next to it. */
+/** Coloured tile on the map. Opens in place: the icon stays under the pointer, the text unfolds next to it. */
 export default function MapNote({ note, x, y }: Props) {
   const [open, setOpen] = useState(false);
 

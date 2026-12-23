@@ -33,10 +33,16 @@
 
 .selected {
     fill: none;
-    stroke: var(--focus-ring);
+    stroke: var(--map-selected);
     stroke-width: 2.5;
     stroke-linejoin: round;
     pointer-events: none;
+}
+
+/* Lighter rim around the outline, so it stands out on dark and on pale regions. */
+.halo {
+    stroke: var(--map-selected-halo);
+    stroke-width: 5.5;
 }
 
 .region:focus-visible {
