@@ -8,7 +8,7 @@ import ElectionMap from "./ElectionMap";
 import ElectionSlider from "@/app/components/slider";
 import { loadAll, loadBoundarySet, loadConstituencyResults, type LoadedData } from "../election-map/lib/data";
 import { regionFeatures } from "../election-map/lib/geo";
-import { CHANGE_SCALE_MAX, changeFill, changeInPoints, formatChange, sharesOf } from "../election-map/lib/colors";
+import { CHANGE_SCALE_MAX, changeBaseColor, changeFill, changeInPoints, formatChange, sharesOf } from "../election-map/lib/colors";
 import type { ElectionResults, MapMetric, PreviousResults, RegionId } from "../election-map/types";
 import type { Topology } from "topojson-specification";
 import classes from "./ElectionExplorer.module.css";
@@ -205,7 +205,7 @@ export default function ElectionExplorer() {
                   style={
                     metricParty
                       ? {
-                          background: `linear-gradient(to right in oklab, ${changeFill(-CHANGE_SCALE_MAX, metricParty.color)}, ${changeFill(0, metricParty.color)} 50%, ${changeFill(CHANGE_SCALE_MAX, metricParty.color)})`,
+                          background: `linear-gradient(to right in oklab, ${changeFill(-CHANGE_SCALE_MAX, changeBaseColor(metricParty))}, ${changeBaseColor(metricParty)} 50%, ${changeFill(CHANGE_SCALE_MAX, changeBaseColor(metricParty))})`,
                         }
                       : undefined
                   }
@@ -299,7 +299,9 @@ export default function ElectionExplorer() {
             .
             {previous?.basis === "vorperiode" &&
               ` Change: previous result (${previous.year}) as recomputed by the Bundeswahlleiterin for the current constituencies.`}
-            {!previous && " Change is only available where the constituencies stayed comparable; use the states view otherwise."}
+            {previous?.basis === "estimated" &&
+              ` Change: the ${previous.year} result is an estimate, distributed over the current constituencies by area overlap. Treat small differences with caution, especially where constituencies were redrawn.`}
+            {!previous && " No comparison available for this election in the constituency view; use the states view."}
           </p>
         )}
       </div>

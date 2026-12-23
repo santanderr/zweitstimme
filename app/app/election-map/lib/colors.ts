@@ -27,10 +27,12 @@ export function winnerId(r: RegionResult, partiesById: Map<PartyId, Party>): Par
 
 /** Percentage-point change at which the "change" colors reach full strength. The legend uses the same value. */
 export const CHANGE_SCALE_MAX = 12;
-/** Chroma kept at "no change", relative to the party color. */
-const CENTER_CHROMA = 0.7;
-/** Share of the center chroma that is drained at the full-scale loss. */
-const LOSS_DESATURATION = 0.9;
+/** OKLCH lightness of the lightest tint, reached at the full-scale loss (1 = white). */
+const LIGHTEST = 0.95;
+/** Share of the chroma that is dropped at the full-scale loss, so the tint stays visible but pale. */
+const TINT_CHROMA_LOSS = 0.75;
+/** Share of the lightness that is removed at the full-scale gain. */
+const GAIN_DARKENING = 0.4;
 
 /** Votes of a party in a result, including its predecessors (PDS -> Linke) so the series stays continuous. */
 function votesWithPredecessors(
@@ -69,16 +71,27 @@ export function changeInPoints(
 }
 
 /**
- * Party-colored change scale, driven by saturation (OKLCH chroma) at constant lightness and hue:
- * no change = the party color slightly softened, losses drain the color towards gray, gains build it up
- * to the full party color. The softened center leaves headroom for gains: strong party colors are
- * already at the edge of the screen gamut and could not get any more saturated.
+ * Change scale in the party's hue: no change = the party color, losses wash it out towards the
+ * lightest tint just short of white, gains deepen it (lower lightness, chroma kept).
  */
-export function changeFill(delta: number | null, partyColor: string): string {
+export function changeFill(delta: number | null, baseColor: string): string {
   if (delta === null) return NO_DATA;
   const t = Math.min(Math.abs(delta) / CHANGE_SCALE_MAX, 1);
-  const chroma = delta < 0 ? CENTER_CHROMA * (1 - LOSS_DESATURATION * t) : CENTER_CHROMA + (1.1 - CENTER_CHROMA) * t;
-  return `oklch(from ${partyColor} l calc(c * ${chroma.toFixed(3)}) h)`;
+  if (delta < 0) {
+    return `oklch(from ${baseColor} calc(l + (${LIGHTEST} - l) * ${t.toFixed(3)}) calc(c * ${(1 - TINT_CHROMA_LOSS * t).toFixed(3)}) h)`;
+  }
+  return `oklch(from ${baseColor} calc(l * ${(1 - GAIN_DARKENING * t).toFixed(3)}) c h)`;
+}
+
+/** Colors for the change view where the regular party color would not show a scale (the Union is near black). */
+const CHANGE_BASE_COLOR: Record<PartyId, string> = {
+  union: "#112942",
+  cdu: "#2f7de1",
+  csu: "#2f7de1",
+};
+
+export function changeBaseColor(party: Party): string {
+  return CHANGE_BASE_COLOR[party.id] ?? party.color;
 }
 
 export function formatChange(delta: number): string {
@@ -95,7 +108,8 @@ export function regionFill(
 ): string {
   if (!r) return NO_DATA;
   if (metric.kind === "change") {
-    const color = partiesById.get(metric.partyId)?.color;
+    const party = partiesById.get(metric.partyId);
+    const color = party && changeBaseColor(party);
     return color ? changeFill(changeInPoints(r, prev, metric.partyId, partiesById, previousYear), color) : NO_DATA;
   }
   if (metric.kind === "winner") {

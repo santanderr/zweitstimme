@@ -75,8 +75,9 @@ export interface PreviousResults {
     /**
      * "same-division": the previous election used the same regions.
      * "vorperiode": the Bundeswahlleiterin recomputed the previous result for this election's Wahlkreise.
+     * "estimated": the previous result distributed over this election's Wahlkreise by area overlap (approximate).
      */
-    basis: "same-division" | "vorperiode";
+    basis: "same-division" | "vorperiode" | "estimated";
     results: PreviousRegionResult[];
 }
 
