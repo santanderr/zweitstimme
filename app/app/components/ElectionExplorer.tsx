@@ -353,7 +353,7 @@ export default function ElectionExplorer() {
             emptyText={
               selectedFeature
                 ? "No data for this region in this election."
-                : placeNote?.text ?? `This place was not part of the ${election.year} Bundestag election.`
+                : placeNote?.text ?? `This state was not part of the ${election.year} Bundestag election.`
             }
             notes={notes}
           />

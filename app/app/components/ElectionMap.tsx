@@ -189,6 +189,7 @@ export default function ElectionMap({
           )}
         </svg>
         {notes.map((note) => {
+          if (!note.position) return null;
           const [x, y] = projection(note.position) ?? [0, 0];
           return <MapNote key={note.regionId} note={note} x={x / WIDTH} y={y / HEIGHT} />;
         })}

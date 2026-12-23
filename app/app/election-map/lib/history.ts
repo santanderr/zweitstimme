@@ -7,10 +7,12 @@ export interface HistoryNote {
   title: string;
   text: string;
   /** where the tile sits on the map */
-  position: LngLat;
+  position?: LngLat;
   /** last election year the note applies to */
   until: number;
 }
+
+const EAST = "Not part of the Federal Republic. This area belonged to the Soviet occupation zone and, from October 1949, to the GDR. It first took part in the Bundestag election of 1990.";
 
 /** States that did not exist yet, or were not part of the election. */
 const HISTORY_NOTES: HistoryNote[] = [
@@ -28,6 +30,20 @@ const HISTORY_NOTES: HistoryNote[] = [
     position: [6.3, 49.14], // just outside, the Saarland is hardly larger than the tile
     until: 1953,
   },
+  {
+    regionId: "11",
+    title: "Berlin",
+    text: "Berlin was divided. West Berlin did not vote directly, its parliament sent delegates to the Bundestag instead. East Berlin did not take part.",
+    until: 1987,
+  },
+  { regionId: "12", title: "Brandenburg", text: EAST, until: 1987 },
+  { regionId: "13", title: "Mecklenburg-Vorpommern", text: EAST, until: 1987 },
+  { regionId: "14", title: "Sachsen", text: EAST, until: 1987 },
+  { regionId: "15", title: "Sachsen-Anhalt", text: EAST, until: 1987 },
+  { regionId: "16", title: "Thüringen", text: EAST, until: 1987 },
+
+
+
 ];
 
 export const historyNotes = (year: number) => HISTORY_NOTES.filter((n) => year <= n.until);
