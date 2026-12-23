@@ -54,6 +54,7 @@ export interface Party {
     dissolvedYear: number | null;
     predecessors: PartyId[]; // PDS -> Linke: keeps one continuous series
     historicalNames?: { from: number; to?: number; name: string }[];
+    history?: LocalizedText; // short background, shown with the party name
     aggregateOf?: PartyId[]; // e.g. a combined "union" of cdu + csu (open item S-4)
     color: string; // hex
     colorKind: PartyColorKind; // "neutral" parties use the grayscale scale

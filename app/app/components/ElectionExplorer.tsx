@@ -177,6 +177,12 @@ export default function ElectionExplorer() {
           by ZEIT ONLINE, CC BY-SA 4.0. Not official.
         </p>
       )}
+      {election.year === 1990 && (
+        <p>
+          Grüne: the West German Greens (3.8% nationwide) and the East German list Bündnis 90/Grüne (1.2%) ran
+          separately in 1990 and are counted together here.
+        </p>
+      )}
       {unification && <p>Germany overall is compared with the {previousElection?.year} result of West Germany.</p>}
       {constituencyView && (
         <p>

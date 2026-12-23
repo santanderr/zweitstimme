@@ -27,6 +27,10 @@
     "dissolvedYear": null,
     "predecessors": [],
     "aggregateOf": ["cdu", "csu"],
+    "history": {
+      "de": "CDU und CSU, beide 1945 gegründet, bilden im Bundestag eine gemeinsame Fraktion und werden hier zusammengezählt. Die CSU tritt nur in Bayern an, die CDU in allen anderen Ländern.",
+      "en": "CDU and CSU, both founded in 1945, form one parliamentary group and are counted together here. The CSU runs only in Bavaria, the CDU in all other states."
+    },
     "color": "#1F1F1F",
     "colorKind": "party"
   },
@@ -61,6 +65,10 @@
       { "from": 1980, "to": 1993, "name": "Die Grünen" },
       { "from": 1993, "name": "Bündnis 90/Die Grünen" }
     ],
+    "history": {
+      "de": "Im Januar 1980 in Westdeutschland gegründet. 1993 Zusammenschluss mit dem ostdeutschen Bündnis 90, seitdem Bündnis 90/Die Grünen.",
+      "en": "Founded in West Germany in January 1980. Merged with the East German Bündnis 90 in 1993 and has been called Bündnis 90/Die Grünen since."
+    },
     "color": "#46962B",
     "colorKind": "party"
   },
@@ -75,6 +83,10 @@
       { "from": 1990, "to": 2005, "name": "PDS" },
       { "from": 2005, "to": 2007, "name": "Die Linkspartei.PDS" }
     ],
+    "history": {
+      "de": "Nachfolgerin der SED, der Staatspartei der DDR. Seit Februar 1990 PDS, seit Juli 2005 Die Linkspartei.PDS, 2007 in Die Linke aufgegangen.",
+      "en": "Successor of the SED, the ruling party of East Germany. Called PDS from February 1990 and Die Linkspartei.PDS from July 2005. Merged into Die Linke in 2007."
+    },
     "color": "#BE3075",
     "colorKind": "party"
   },
@@ -85,6 +97,10 @@
     "foundingYear": 2007,
     "dissolvedYear": null,
     "predecessors": ["pds"],
+    "history": {
+      "de": "Im Juni 2007 aus der Linkspartei.PDS und der WASG entstanden. Veränderungen gegenüber früheren Wahlen beziehen sich auf die PDS.",
+      "en": "Formed in June 2007 from Die Linkspartei.PDS and the WASG. Changes from earlier elections are measured against the PDS."
+    },
     "color": "#BE3075",
     "colorKind": "party"
   },

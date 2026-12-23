@@ -1,0 +1,32 @@
+.trigger {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: help;
+    text-decoration: underline dotted var(--muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.trigger:hover,
+.trigger[data-popup-open] {
+    text-decoration-color: var(--ink);
+}
+
+.trigger:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.popup {
+    max-width: min(20rem, calc(100vw - 2 * var(--gutter)));
+}
+
+.popup .title {
+    margin: 0 0 var(--space-1);
+    font-size: var(--type-sm);
+    font-weight: var(--weight-semibold);
+}

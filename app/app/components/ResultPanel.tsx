@@ -5,6 +5,7 @@ import { IconArrowLeft, IconInfoCircle } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { changeInPoints, formatChange, sharesOf } from "../election-map/lib/colors";
 import type { Party, PartyId, PreviousRegionResult, RegionResult } from "../election-map/types";
+import PartyName from "./PartyName";
 import classes from "./ResultPanel.module.css";
 
 interface Props {
@@ -103,7 +104,7 @@ export default function ResultPanel({
               const overall = nationalShares?.[id];
               return (
                 <tr key={id}>
-                  <th scope="row">{party?.abbreviation ?? id}</th>
+                  <th scope="row">{party ? <PartyName party={party} year={year} /> : id}</th>
                   <td className={classes.barCell}>
                     <div className={classes.barTrack}>
                       <div className={classes.bar} style={{ width: barWidth(share), background: party?.color }} />
